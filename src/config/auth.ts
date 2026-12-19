@@ -32,6 +32,20 @@ export function createAuth() {
                     defaultValue: "active",
                     input: false,
                 },
+                bloodGroup: {
+                    type: ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"],
+                    required: true,
+                },
+
+                district: {
+                    type: "string",
+                    required: true,
+                },
+
+                upazila: {
+                    type: "string",
+                    required: true,
+                },
             },
         },
 

@@ -4,6 +4,7 @@ import { env } from "./env";
 export async function connectDatabase(): Promise<void> {
   mongoose.set("strictQuery", true);
   await mongoose.connect(env.MONGODB_URI, {
+    dbName: "bloodbondhu",
     serverSelectionTimeoutMS: 10_000,
   });
   console.log("MongoDB connected successfully.");
