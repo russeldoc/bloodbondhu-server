@@ -33,3 +33,13 @@ export const updateMyProfileSchema = z
 export type UpdateMyProfileInput = z.infer<
     typeof updateMyProfileSchema
 >;
+
+export const listUsersQuerySchema = z.object({
+    role: z.enum(["donor", "volunteer", "admin"]).optional(),
+
+    status: z.enum(["active", "blocked"]).optional(),
+
+    page: z.coerce.number().int().min(1).default(1),
+
+    limit: z.coerce.number().int().min(1).max(100).default(10),
+});
