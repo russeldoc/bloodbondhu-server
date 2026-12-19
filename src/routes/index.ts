@@ -1,12 +1,8 @@
-import { Router } from 'express';
+import { Router } from "express";
+import healthRouter from "../modules/health/health.route";
 
 const router = Router();
 
-const moduleRoutes: { path: string; route: Router }[] = [
-    // { path: '/users', route: UserRoutes },
-    // { path: '/donations', route: DonationRoutes },
-];
-
-moduleRoutes.forEach((route) => router.use(route.path, route.route));
+router.use("/health", healthRouter);
 
 export default router;

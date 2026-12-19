@@ -1,15 +1,41 @@
-import app from './app.js';
-import config from './config/index.js';
 
-async function bootstrap() {
-    try {
-        app.listen(config.port, () => {
-            console.log(`BloodBondhu server listening on port ${config.port}`);
-        });
-    } catch (error) {
-        console.error('Failed to start server:', error);
-        process.exit(1);
-    }
+import { env } from "./config/env";
+import { connectDatabase } from "./config/database";
+import { createAuth } from "./config/auth";
+import { createApp } from "./app";
+import mongoose from "mongoose";
+
+async function startServer(): Promise<void> {
+  // Connect to MongoDB first.
+  await connectDatabase();
+
+  // Initialize Better Auth after the database connection.
+  const auth = createAuth();
+
+  // Create the Express application.
+  const app = createApp(auth);
+
+  const server = app.listen(env.PORT, () => {
+    console.log(`BloodBondhu API listening on port ${env.PORT}`);
+    console.log(`Environment: ${env.NODE_ENV}`);
+  });
+
+  const shutdown = (signal: string): void => {
+    console.log(`${signal} received. Shutting down gracefully...`);
+
+    server.close(() => {
+      void mongoose.connection.close().finally(() => {
+        console.log("HTTP server and MongoDB connection closed.");
+        process.exit(0);
+      });
+    });
+  };
+
+  process.on("SIGINT", () => shutdown("SIGINT"));
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
 }
 
-bootstrap();
+startServer().catch((error: unknown) => {
+  console.error("Failed to start BloodBondhu API:", error);
+  process.exit(1);
+});
