@@ -1,90 +1,109 @@
 # BloodBondhu — Next Session Checkpoint
 
-> This file is the handoff note for the next development session. Update
-> it before ending every work session.
+> Update this file before ending every development session.
 
 ## Current snapshot
 
--   **Project:** BloodBondhu — Assignment-10
--   **Date:** 2026-12-18
--   **Implementation status:** Planning only; no backend code has been
-    verified.
--   **Current phase:** Phase 0 --- repository and project setup
--   **Next milestone:** Phase 1 --- backend foundation
--   **Selected stack:** TypeScript, Express.js, MongoDB Atlas,
-    BetterAuth + JWT, Stripe, Google Gemini.
+- **Project:** BloodBondhu — Assignment-10
+- **Date:** 2026-12-19
+- **Implementation status:** Backend foundation and authentication implemented; current-user profile retrieval implemented and verified.
+- **Current phase:** Phase 3 — User management
+- **Current milestone:** Implement profile updates (`PATCH /api/users/me`).
+- **Backend repository branch:** `main`
+- **Latest recorded commit:** `0986ce5` (profile retrieval and documentation changes are not yet committed).
+- **Backend:** Express, TypeScript, MongoDB/Mongoose, BetterAuth, JWT, and Zod.
+- **Frontend:** Separate Next.js repository; implementation not yet started.
 
-## What has been decided
+## Completed and verified
 
--   Build backend first.
--   Use a feature-based modular Express architecture.
--   Use MongoDB Atlas and Mongoose (proposed).
--   Use Zod for validation (proposed).
--   Use BetterAuth as the authentication authority.
--   Verify the exact BetterAuth JWT integration before writing Express
-    verification middleware.
--   Use Stripe for payments.
--   Use Gemini for the blood donation chatbot.
--   Maintain project documentation in the repository.
+### Backend foundation
+- Node.js and TypeScript configured.
+- Express application and development/production scripts configured.
+- Environment validation implemented.
+- MongoDB connection established.
+- Modular backend structure established.
+- CORS, Helmet, request logging, and centralized error handling configured.
+- Server startup and database connection verified.
+
+### Authentication and authorization
+- BetterAuth configured with MongoDB adapter.
+- Registration and login configured.
+- JWT verification middleware implemented.
+- Database-backed role authorization implemented.
+- Active/blocked account checks implemented.
+- Donor authentication verified.
+- Donor access to admin-only endpoint correctly rejected with HTTP 403.
+- Blocked-user access correctly rejected with HTTP 403.
+
+### User management
+- `GET /api/users/me` implemented.
+- Unauthenticated request correctly returns HTTP 401.
+- Authenticated profile retrieval verified.
+
+### Build verification
+- `npm run typecheck` passed.
+- `npm run build` passed.
+
+## Important architecture decisions
+
+- Build backend first.
+- Keep frontend and backend in separate GitHub repositories.
+- Use BetterAuth as the authentication authority.
+- Load user role and account status from trusted database records.
+- Never trust client-supplied identity or role for protected operations.
+- Use feature-based modular Express architecture.
+- Keep secrets out of source control and documentation.
+- Do not stage or commit `cookies.txt`.
 
 ## Immediate next actions
 
-1. Create or open the GitHub repository `bloodbondhu-server`.
-2. Create or open the separate GitHub repository `bloodbondhu-client`.
-3. Add the shared project documentation to the root of both repositories and keep the copies synchronized.
-4. Record both actual GitHub URLs in `PROJECT_MASTER.md`.
-2.  Add all project documentation files from this documentation pack.
-3.  Review `PROJECT_MASTER.md`, `ARCHITECTURE.md`, and
-    `IMPLEMENTATION_ROADMAP.md`.
-5. Clone `bloodbondhu-server` and initialize the backend directly at its repository root; do not create a nested `server/` folder.
-5.  Initialize Node.js and TypeScript.
-6.  Install Express and foundation dependencies.
-7.  Create environment configuration and `.env.example`.
-8.  Configure MongoDB Atlas connection.
-9.  Create the modular folder structure.
-10. Add health-check endpoint and centralized error handling.
-11. Run the server and verify database connectivity.
-12. Update `PROGRESS_TRACKER.md`, `DEVELOPMENT_LOG.md`, and this file
-    with actual results.
+1. Finish and commit the verified profile retrieval work and related documentation.
+2. Implement `PATCH /api/users/me` with Zod validation and an editable-field allowlist.
+3. Ensure email, role, status, and other protected fields cannot be changed through profile updates.
+4. Test successful updates, invalid input, and attempts to modify protected fields.
+5. Continue admin user listing, blocking/unblocking, and role management.
+6. Update the progress tracker and development log after each verified milestone.
 
-## Files expected in the repository
+## Current incomplete work
 
--   `PROJECT_MASTER.md`
--   `PROGRESS_TRACKER.md`
--   `ARCHITECTURE.md`
--   `DEVELOPMENT_LOG.md`
--   `NEXT_SESSION.md`
--   `IMPLEMENTATION_ROADMAP.md`
--   `PROJECT_CONTINUATION_INSTRUCTION.md`
+- `PATCH /api/users/me`.
+- Immutable email enforcement through profile updates.
+- Admin user listing and filtering.
+- Block/unblock functionality.
+- Role promotion and admin authorization tests.
+- Automated API test suite.
+- Remaining donation, donor search, funding, dashboard, and chatbot modules.
+- Frontend implementation and integration.
+- Deployment and final submission.
 
-## What is not done
+## Current uncommitted changes
 
--   Backend initialization.
--   MongoDB connection.
--   BetterAuth configuration.
--   JWT verification.
--   Any API module.
--   Frontend implementation.
--   Payment integration.
--   Chatbot integration.
--   Testing and deployment.
+Previously observed:
 
-Do not describe any of these as complete until verified.
+- Modified: `src/routes/index.ts`
+- Added: `src/modules/users/`
+- Modified: `PROGRESS_TRACKER.md`
+- Modified: `DEVELOPMENT_LOG.md`
+- Modified: `NEXT_SESSION.md`
+- Existing unrelated modification: `cookies.txt` — do not stage or commit.
 
-## Session-end update checklist
+Recheck `git status --short` before committing.
 
-Before finishing the next session: - \[ \] Record the exact branch and
-latest commit hash. - \[ \] List files created or modified. - \[ \]
-Record commands run and whether they succeeded. - \[ \] Record tests run
-and their results. - \[ \] Update completed/in-progress/blocked items in
-`PROGRESS_TRACKER.md`. - \[ \] Add important decisions and fixes to
-`DEVELOPMENT_LOG.md`. - \[ \] Write one precise next action in this
-file.
+## Session-end checklist
 
+- [ ] Verify typecheck and production build.
+- [ ] Run relevant API tests.
+- [ ] Review the complete Git diff.
+- [ ] Update `PROGRESS_TRACKER.md`.
+- [ ] Append verified work to `DEVELOPMENT_LOG.md`.
+- [ ] Update this checkpoint.
+- [ ] Commit only intended files.
+- [ ] Record the resulting commit hash.
 
 ## Two-repository reminder
 
-- `bloodbondhu-server`: backend source, server `.env.example`, backend README and server deployment.
-- `bloodbondhu-client`: frontend source, client `.env.example`, client README and frontend deployment.
-- Keep shared documentation synchronized in both repositories.
-- Track server and client branches, commit hashes, tests, and assignment commit counts independently.
+- `bloodbondhu-server`: backend source, server documentation, API deployment.
+- `bloodbondhu-client`: frontend source, client documentation, frontend deployment.
+- Keep shared documentation synchronized.
+- Track branch names, commit hashes, and meaningful commit counts independently.
+- Do not create a nested `server/` directory inside the backend repository.

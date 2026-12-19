@@ -2,15 +2,18 @@
 import { Router } from "express";
 
 import healthRouter from "../modules/health/health.route";
+import usersRouter from "../modules/users/users.route";
+
 import { authenticate } from "../middlewares/auth";
 import {
     loadActiveUser,
     requireRoles,
 } from "../middlewares/authorization";
 
-const router = Router();
 
+const router = Router();
 router.use("/health", healthRouter);
+router.use("/users", usersRouter);
 
 router.get(
     "/auth-check",

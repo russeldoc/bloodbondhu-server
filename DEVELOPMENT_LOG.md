@@ -74,3 +74,50 @@ below using the template above.
 **Verification:** Repository arrangement requested by the project owner. Actual repository URLs and source-code state are not yet verified.
 
 **Commit:** To be recorded separately in each repository after the documentation update is committed.
+
+## 2026-12-19 — Backend authentication, authorization, and profile retrieval
+
+**Phase/module:** Phase 1 — Backend foundation; Phase 2 — Authentication and security; Phase 3 — User management
+
+**Goal:** Establish the backend foundation, secure API access, and implement the first current-user profile endpoint.
+
+**Files changed:**
+- `src/config/`
+- `src/middlewares/auth.ts`
+- `src/middlewares/authorization.ts`
+- `src/routes/index.ts`
+- `src/modules/users/users.controller.ts`
+- `src/modules/users/users.route.ts`
+- `PROGRESS_TRACKER.md`
+
+**Implementation:**
+- Configured Express, TypeScript, MongoDB, environment validation, and shared middleware.
+- Integrated BetterAuth with MongoDB and JWT authentication.
+- Implemented JWT verification and database-backed role and account-status authorization.
+- Added `GET /api/users/me`, which retrieves the authenticated user's profile from trusted server-side user data.
+- Registered the users router under `/api/users`.
+
+**Verification:**
+- TypeScript typecheck passed.
+- Production build passed.
+- MongoDB connection succeeded and the API started on port 5000.
+- `/auth/ok` returned HTTP 200.
+- Authenticated donor access succeeded.
+- Donor access to an admin-only endpoint returned HTTP 403.
+- Blocked-account access to a protected endpoint returned HTTP 403.
+- `GET /api/users/me` without authentication returned HTTP 401.
+- Authenticated `GET /api/users/me` request succeeded.
+- `git diff --check` passed.
+
+**Decisions:**
+- BetterAuth remains the authentication authority.
+- Application roles and account status are loaded from the database, not trusted from client input.
+- Profile retrieval uses the authenticated user's server-side identity.
+
+**Issues / follow-up:**
+- Implement `PATCH /api/users/me` with an editable-field allowlist.
+- Keep email immutable through profile updates.
+- Continue admin user-management APIs.
+- Add automated tests for authentication, validation, and authorization edge cases.
+
+**Commit:** Pending.

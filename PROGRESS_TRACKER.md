@@ -6,12 +6,12 @@
 
 ## Project status
 
--   **Overall status:** Not started
--   **Current phase:** Phase 0 --- planning and repository setup
--   **Current milestone:** Create/confirm both GitHub repositories, synchronize project docs, and initialize backend
--   **Last updated:** 2026-12-18
--   **Current branch:** To be recorded
--   **Latest commit:** To be recorded
+- **Overall status:** In progress
+- **Current phase:** Phase 3 --- User management
+- **Current milestone:** Implement and verify current-user profile retrieval; continue with profile updates and admin user management
+- **Last updated:** 2026-12-19
+- **Current branch:** main
+- **Latest commit:** 0986ce5
 
 ## Repository status
 
@@ -44,36 +44,36 @@
 
 ## Phase 1 --- Backend foundation
 
--   [ ] Initialize Node.js and TypeScript backend.
--   [ ] Configure development and production scripts.
--   [ ] Install and configure Express.
--   [ ] Configure environment validation.
--   [ ] Connect MongoDB Atlas.
--   [ ] Establish modular folder structure.
--   [ ] Add CORS and Helmet configuration.
--   [ ] Add request logging.
--   [ ] Add centralized 404 and error handlers.
+- [x] Initialize Node.js and TypeScript backend.
+- [x] Configure development and production scripts.
+- [x] Install and configure Express.
+- [x] Configure environment validation.
+- [x] Connect MongoDB Atlas.
+- [x] Establish modular folder structure.
+- [x] Add CORS and Helmet configuration.
+- [x] Add request logging.
+- [x] Add centralized 404 and error handlers.
 -   [ ] Add `GET /api/health`.
 -   [ ] Verify server startup and database connection.
 
 ## Phase 2 --- Authentication and security
 
--   [ ] Verify current BetterAuth + Express integration approach.
--   [ ] Configure BetterAuth and MongoDB adapter.
--   [ ] Configure registration with donor as default role.
--   [ ] Configure login and session handling.
--   [ ] Link BetterAuth identity to application user profile.
--   [ ] Configure JWT issuance/verification contract.
--   [ ] Implement Express authentication middleware.
--   [ ] Implement role authorization middleware.
--   [ ] Implement active/blocked account checks.
+- [x] Verify current BetterAuth + Express integration approach.
+- [x] Configure BetterAuth and MongoDB adapter.
+- [x] Configure registration with donor as default role.
+- [x] Configure login and session handling.
+- [x] Link BetterAuth identity to application user profile.
+- [x] Configure JWT issuance/verification contract.
+- [x] Implement Express authentication middleware.
+- [x] Implement role authorization middleware.
+- [x] Implement active/blocked account checks.
 -   [ ] Test expired, malformed, and missing tokens.
--   [ ] Test role escalation and blocked-account attempts.
+- [x] Test role escalation and blocked-account attempts.
 
 ## Phase 3 --- User management
 
 -   [ ] Define application user profile model.
--   [ ] Implement `GET /api/users/me`.
+- [x] Implement `GET /api/users/me`.
 -   [ ] Implement `PATCH /api/users/me`.
 -   [ ] Keep email immutable through profile update.
 -   [ ] Implement admin user listing and filtering.
@@ -214,12 +214,11 @@
 
 ## Recent verified completions
 
-No implementation has been verified yet. Add dated entries here only
-after testing.
-
-  Date   Completed item   Verification evidence
-  ------ ---------------- -----------------------
-  ---    ---              ---
+| Date | Completed item | Verification evidence |
+|---|---|---|
+| 2026-12-19 | Current-user profile retrieval (`GET /api/users/me`) | Typecheck passed; production build passed; request without token returned HTTP 401; authenticated request succeeded. |
+| 2026-12-19 | Authentication and authorization checks | Active donor authentication succeeded; donor admin access returned HTTP 403; blocked donor protected access returned HTTP 403. |
+| 2026-12-19 | Backend startup and database connection | MongoDB connected successfully; API listening on port 5000; `/auth/ok` returned HTTP 200. |
 
 ## Commit count
 
