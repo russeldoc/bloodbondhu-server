@@ -43,3 +43,23 @@ export const listUsersQuerySchema = z.object({
 
     limit: z.coerce.number().int().min(1).max(100).default(10),
 });
+
+export const updateUserStatusSchema = z
+    .object({
+        status: z.enum(["active", "blocked"]),
+    })
+    .strict();
+
+export type UpdateUserStatusInput = z.infer<
+    typeof updateUserStatusSchema
+>;
+
+export const updateUserRoleSchema = z
+    .object({
+        role: z.enum(["donor", "volunteer", "admin"]),
+    })
+    .strict();
+
+export type UpdateUserRoleInput = z.infer<
+    typeof updateUserRoleSchema
+>;

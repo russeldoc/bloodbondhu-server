@@ -1,5 +1,4 @@
 import { Router } from "express";
-
 import { authenticate } from "../../middlewares/auth";
 import {
     loadActiveUser,
@@ -9,6 +8,8 @@ import {
     getMyProfile,
     listUsers,
     updateMyProfile,
+    updateUserStatus,
+    updateUserRole,
 } from "./users.controller";
 
 const router = Router();
@@ -33,6 +34,22 @@ router.patch(
     authenticate,
     loadActiveUser,
     updateMyProfile,
+);
+
+router.patch(
+    "/:id/status",
+    authenticate,
+    loadActiveUser,
+    requireRoles("admin"),
+    updateUserStatus,
+);
+
+router.patch(
+    "/:id/role",
+    authenticate,
+    loadActiveUser,
+    requireRoles("admin"),
+    updateUserRole,
 );
 
 export default router;

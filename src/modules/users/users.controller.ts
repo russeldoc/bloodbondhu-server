@@ -4,8 +4,25 @@ import { getMongoDatabase } from "../../config/database";
 import {
     listUsersQuerySchema,
     updateMyProfileSchema,
+    updateUserStatusSchema,
+    updateUserRoleSchema,
 } from "./users.validation";
 import type { RequestHandler } from "express";
+
+const OBJECT_ID_HEX_REGEX = /^[0-9a-fA-F]{24}$/;
+
+function parseObjectIdParam(
+    value: string | string[] | undefined,
+): { id: string; objectId: ObjectId } | null {
+    if (typeof value !== "string" || !OBJECT_ID_HEX_REGEX.test(value)) {
+        return null;
+    }
+
+    return {
+        id: value,
+        objectId: new ObjectId(value),
+    };
+}
 
 export const getMyProfile: RequestHandler = (_req, res) => {
     const currentUser = res.locals.currentUser;
@@ -170,3 +187,207 @@ export const listUsers: RequestHandler = async (req, res, next) => {
     }
 };
 
+export const updateUserStatus: RequestHandler = async (
+    req,
+    res,
+    next,
+) => {
+    try {
+        const currentUser = res.locals.currentUser;
+
+        if (!currentUser) {
+            res.status(401).json({
+                success: false,
+                message: "Authentication required.",
+            });
+            return;
+        }
+
+        const parsedUser = parseObjectIdParam(req.params.id);
+
+        if (!parsedUser) {
+            res.status(400).json({
+                success: false,
+                message: "Invalid user ID.",
+            });
+            return;
+        }
+
+        const { id: userId, objectId: targetUserId } = parsedUser;
+
+        const validation = updateUserStatusSchema.safeParse(req.body);
+
+        if (!validation.success) {
+            res.status(400).json({
+                success: false,
+                message: "Invalid user status.",
+                errors: validation.error.flatten(),
+            });
+            return;
+        }
+
+        const { status } = validation.data;
+
+        if (
+            userId === currentUser.id &&
+            status === "blocked"
+        ) {
+            res.status(400).json({
+                success: false,
+                message: "You cannot block your own account.",
+            });
+            return;
+        }
+
+        const updatedUser = await getMongoDatabase()
+            .collection("user")
+            .findOneAndUpdate(
+                {
+                    _id: targetUserId,
+                },
+                {
+                    $set: {
+                        status,
+                        updatedAt: new Date(),
+                    },
+                },
+                {
+                    returnDocument: "after",
+                    projection: {
+                        email: 1,
+                        name: 1,
+                        role: 1,
+                        status: 1,
+                        bloodGroup: 1,
+                        district: 1,
+                        upazila: 1,
+                    },
+                },
+            );
+
+        if (!updatedUser) {
+            res.status(404).json({
+                success: false,
+                message: "User not found.",
+            });
+            return;
+        }
+
+        res.status(200).json({
+            success: true,
+            message: `User ${status === "blocked" ? "blocked" : "activated"} successfully.`,
+            user: {
+                id: updatedUser._id.toString(),
+                email: updatedUser.email,
+                name: updatedUser.name,
+                role: updatedUser.role,
+                status: updatedUser.status,
+                bloodGroup: updatedUser.bloodGroup,
+                district: updatedUser.district,
+                upazila: updatedUser.upazila,
+            },
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const updateUserRole: RequestHandler = async (
+    req,
+    res,
+    next,
+) => {
+    try {
+        const currentUser = res.locals.currentUser;
+
+        if (!currentUser) {
+            res.status(401).json({
+                success: false,
+                message: "Authentication required.",
+            });
+            return;
+        }
+
+        const parsedUser = parseObjectIdParam(req.params.id);
+
+        if (!parsedUser) {
+            res.status(400).json({
+                success: false,
+                message: "Invalid user ID.",
+            });
+            return;
+        }
+
+        const { id: userId, objectId: targetUserId } = parsedUser;
+
+        const validation = updateUserRoleSchema.safeParse(req.body);
+
+        if (!validation.success) {
+            res.status(400).json({
+                success: false,
+                message: "Invalid user role.",
+                errors: validation.error.flatten(),
+            });
+            return;
+        }
+
+        if (userId === currentUser.id) {
+            res.status(400).json({
+                success: false,
+                message: "You cannot change your own role.",
+            });
+            return;
+        }
+
+        const updatedUser = await getMongoDatabase()
+            .collection("user")
+            .findOneAndUpdate(
+                {
+                    _id: targetUserId,
+                },
+                {
+                    $set: {
+                        role: validation.data.role,
+                        updatedAt: new Date(),
+                    },
+                },
+                {
+                    returnDocument: "after",
+                    projection: {
+                        email: 1,
+                        name: 1,
+                        role: 1,
+                        status: 1,
+                        bloodGroup: 1,
+                        district: 1,
+                        upazila: 1,
+                    },
+                },
+            );
+
+        if (!updatedUser) {
+            res.status(404).json({
+                success: false,
+                message: "User not found.",
+            });
+            return;
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "User role updated successfully.",
+            user: {
+                id: updatedUser._id.toString(),
+                email: updatedUser.email,
+                name: updatedUser.name,
+                role: updatedUser.role,
+                status: updatedUser.status,
+                bloodGroup: updatedUser.bloodGroup,
+                district: updatedUser.district,
+                upazila: updatedUser.upazila,
+            },
+        });
+    } catch (error) {
+        next(error);
+    }
+};
