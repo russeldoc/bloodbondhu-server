@@ -6,6 +6,7 @@ import {
     updateMyProfileSchema,
     updateUserStatusSchema,
     updateUserRoleSchema,
+    updateUserRequestPermissionSchema,
 } from "./users.validation";
 import type { RequestHandler } from "express";
 
@@ -385,6 +386,88 @@ export const updateUserRole: RequestHandler = async (
                 bloodGroup: updatedUser.bloodGroup,
                 district: updatedUser.district,
                 upazila: updatedUser.upazila,
+            },
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const updateUserRequestPermission: RequestHandler = async (
+    req,
+    res,
+    next,
+) => {
+    try {
+        const parsedUser = parseObjectIdParam(req.params.id);
+
+        if (!parsedUser) {
+            res.status(400).json({
+                success: false,
+                message: "Invalid user ID.",
+            });
+            return;
+        }
+
+        const validation = updateUserRequestPermissionSchema.safeParse(
+            req.body,
+        );
+
+        if (!validation.success) {
+            res.status(400).json({
+                success: false,
+                message: "Invalid donation request permission.",
+                errors: validation.error.flatten(),
+            });
+            return;
+        }
+
+        const updatedUser = await getMongoDatabase()
+            .collection("user")
+            .findOneAndUpdate(
+                {
+                    _id: parsedUser.objectId,
+                },
+                {
+                    $set: {
+                        canCreateDonationRequests:
+                            validation.data.canCreateDonationRequests,
+                        updatedAt: new Date(),
+                    },
+                },
+                {
+                    returnDocument: "after",
+                    projection: {
+                        email: 1,
+                        name: 1,
+                        role: 1,
+                        status: 1,
+                        canCreateDonationRequests: 1,
+                    },
+                },
+            );
+
+        if (!updatedUser) {
+            res.status(404).json({
+                success: false,
+                message: "User not found.",
+            });
+            return;
+        }
+
+        res.status(200).json({
+            success: true,
+            message: validation.data.canCreateDonationRequests
+                ? "Donation request creation permission enabled."
+                : "Donation request creation permission disabled.",
+            user: {
+                id: updatedUser._id.toString(),
+                email: updatedUser.email,
+                name: updatedUser.name,
+                role: updatedUser.role,
+                status: updatedUser.status,
+                canCreateDonationRequests:
+                    updatedUser.canCreateDonationRequests,
             },
         });
     } catch (error) {

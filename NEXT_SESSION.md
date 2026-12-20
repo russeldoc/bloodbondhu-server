@@ -2,17 +2,15 @@
 
 > Update this file before ending every development session.
 
-## Current snapshot
+## Current snapshot — 2026-12-20
 
-- **Project:** BloodBondhu — Assignment-10
-- **Date:** 2026-12-19
-- **Implementation status:** Backend foundation and authentication implemented; current-user profile retrieval implemented and verified.
-- **Current phase:** Phase 3 — User management
-- **Current milestone:** Implement profile updates (`PATCH /api/users/me`).
-- **Backend repository branch:** `main`
-- **Latest recorded commit:** `0986ce5` (profile retrieval and documentation changes are not yet committed).
-- **Backend:** Express, TypeScript, MongoDB/Mongoose, BetterAuth, JWT, and Zod.
-- **Frontend:** Separate Next.js repository; implementation not yet started.
+- Backend foundation: implemented.
+- Authentication and authorization: implemented.
+- User profile and admin management: implemented.
+- Donation request lifecycle: implemented and reviewed.
+- Typecheck and production build: passed.
+- Donation lifecycle commit: pending.
+- Frontend: not started.
 
 ## Completed and verified
 
@@ -57,12 +55,11 @@
 
 ## Immediate next actions
 
-1. Finish and commit the verified profile retrieval work and related documentation.
-2. Implement `PATCH /api/users/me` with Zod validation and an editable-field allowlist.
-3. Ensure email, role, status, and other protected fields cannot be changed through profile updates.
-4. Test successful updates, invalid input, and attempts to modify protected fields.
-5. Continue admin user listing, blocking/unblocking, and role management.
-6. Update the progress tracker and development log after each verified milestone.
+1. Complete documentation updates.
+2. Review and commit intended backend changes.
+3. Push the checkpoint.
+4. Start Donor Search with blood group, district, and upazila filters.
+5. Protect private donor information in search results.
 
 ## Current incomplete work
 

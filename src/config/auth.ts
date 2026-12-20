@@ -32,6 +32,12 @@ export function createAuth() {
                     defaultValue: "active",
                     input: false,
                 },
+                canCreateDonationRequests: {
+                    type: "boolean",
+                    required: false,
+                    defaultValue: true,
+                    input: false,
+                },
                 bloodGroup: {
                     type: ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"],
                     required: true,

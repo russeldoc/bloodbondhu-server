@@ -10,6 +10,7 @@ import {
     updateMyProfile,
     updateUserStatus,
     updateUserRole,
+    updateUserRequestPermission,
 } from "./users.controller";
 
 const router = Router();
@@ -50,6 +51,14 @@ router.patch(
     loadActiveUser,
     requireRoles("admin"),
     updateUserRole,
+);
+
+router.patch(
+    "/:id/request-permission",
+    authenticate,
+    loadActiveUser,
+    requireRoles("admin"),
+    updateUserRequestPermission,
 );
 
 export default router;

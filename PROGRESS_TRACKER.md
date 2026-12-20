@@ -219,7 +219,8 @@
 | 2026-12-19 | Current-user profile retrieval (`GET /api/users/me`) | Typecheck passed; production build passed; request without token returned HTTP 401; authenticated request succeeded. |
 | 2026-12-19 | Authentication and authorization checks | Active donor authentication succeeded; donor admin access returned HTTP 403; blocked donor protected access returned HTTP 403. |
 | 2026-12-19 | Backend startup and database connection | MongoDB connected successfully; API listening on port 5000; `/auth/ok` returned HTTP 200. |
-
+| 2026-12-20 | Admin donation-request permission control | Previously implemented and verified as part of user management. |
+| 2026-12-20 | Donation request lifecycle implementation | Typecheck and production build passed; lifecycle code reviewed. Runtime transaction verification remains outstanding. |
 ## Commit count
 
 -   **Server-side meaningful commits:** 0 / 12 minimum (count from `bloodbondhu-server` only)

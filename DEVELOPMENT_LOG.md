@@ -121,3 +121,27 @@ below using the template above.
 - Add automated tests for authentication, validation, and authorization edge cases.
 
 **Commit:** Pending.
+
+## 2026-12-20 — Donation request lifecycle implementation
+
+**Phase/module:** Donation request lifecycle
+
+**Implementation:**
+- Added donation request creation, listing, retrieval, and editing.
+- Added dedicated acceptance, completion, and cancellation operations.
+- Added donor eligibility and active-request reservation safeguards.
+- Used MongoDB transactions for lifecycle operations.
+- Added conditional pending-status protection for request updates.
+- Added conflict handling for reservation operations.
+
+**Verification:**
+- `npm run typecheck` passed.
+- `npm run build` passed.
+- `git diff --check` passed.
+
+**Remaining:**
+- Commit and push the implementation.
+- Perform runtime transaction verification where appropriate.
+- Begin donor search.
+
+**Commit:** Pending.

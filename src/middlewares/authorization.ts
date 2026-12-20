@@ -12,6 +12,7 @@ interface UserDocument {
     name: string;
     role?: string;
     status?: string;
+    canCreateDonationRequests?: boolean;
     bloodGroup?: string;
     district?: string;
     upazila?: string;
@@ -23,6 +24,7 @@ interface CurrentUser {
     name: string;
     role: UserRole;
     status: "active";
+    canCreateDonationRequests: boolean;
     bloodGroup?: string;
     district?: string;
     upazila?: string;
@@ -91,6 +93,8 @@ export const loadActiveUser: RequestHandler = async (
             bloodGroup: user.bloodGroup,
             district: user.district,
             upazila: user.upazila,
+            canCreateDonationRequests:
+                user.canCreateDonationRequests !== false,
         };
 
         res.locals.currentUser = currentUser;

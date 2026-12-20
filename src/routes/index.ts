@@ -9,11 +9,13 @@ import {
     loadActiveUser,
     requireRoles,
 } from "../middlewares/authorization";
+import donationRequestsRouter from "../modules/donation-requests/donation-requests.route";
 
 
 const router = Router();
 router.use("/health", healthRouter);
 router.use("/users", usersRouter);
+router.use("/donation-requests", donationRequestsRouter);
 
 router.get(
     "/auth-check",

@@ -63,3 +63,13 @@ export const updateUserRoleSchema = z
 export type UpdateUserRoleInput = z.infer<
     typeof updateUserRoleSchema
 >;
+
+export const updateUserRequestPermissionSchema = z
+    .object({
+        canCreateDonationRequests: z.boolean(),
+    })
+    .strict();
+
+export type UpdateUserRequestPermissionInput = z.infer<
+    typeof updateUserRequestPermissionSchema
+>;
