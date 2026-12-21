@@ -1,17 +1,31 @@
 # BloodBondhu — Progress Tracker
 
-> Update this file whenever a task is completed, tested, blocked, or
-> descoped. Do not mark work complete based only on generated code;
-> verify it in the repository.
+> Do not mark work complete based only on generated code; verify it.
 
 ## Project status
 
 - **Overall status:** In progress
-- **Current phase:** Phase 3 --- User management
-- **Current milestone:** Implement and verify current-user profile retrieval; continue with profile updates and admin user management
-- **Last updated:** 2026-12-19
-- **Current branch:** main
-- **Latest commit:** 0986ce5
+- **Current phase:** Backend verification with real services
+- **Current milestone:** Migrate data, test Stripe and Gemini with real keys, commit
+- **Last updated:** 2026-12-21
+- **Latest committed version:** 4e839e8 (as previously recorded; not checkable from the archive)
+- **Current uncommitted work:** Audit fixes and backend completion
+
+## Audit of earlier `[x]` items (2026-12-21)
+
+| Claim | Finding | Now |
+|---|---|---|
+| Configure registration with donor default | Worked, but no avatar and values unvalidated; frontend origin rejected | Fixed |
+| Implement `PATCH /me` | Worked, but `/auth/update-user` bypassed it | Fixed |
+| Admin listing | Avatar missing | Fixed |
+| Define request structure and transitions | Names and statuses did not match the spec | Fixed |
+| Pending-request listing | No public pending list | Fixed |
+| Request editing with ownership | Worked for pending only | Fixed |
+| Donor acceptance with eligibility | Own request could be accepted | Fixed |
+| Store donor identity | ID only, no name or email | Fixed |
+| Completion and cancellation | Missing volunteer/admin paths | Fixed |
+| Donor search, active donors only | Ignored eligibility | Fixed |
+| Backend foundation items, JWT, role and blocked checks | Confirmed | Covered by tests |
 
 ## Repository status
 
@@ -32,122 +46,82 @@
 
 ## Phase 0 --- Planning and repository setup
 
--   [ ] Create GitHub repository `bloodbondhu-server`.
--   [ ] Create GitHub repository `bloodbondhu-client`.
--   [ ] Add shared project documentation to both repository roots.
--   [ ] Record both actual repository URLs in `PROJECT_MASTER.md`.
--   [ ] Verify shared documentation copies are synchronized.
--   [ ] Confirm frontend UI library.
--   [ ] Confirm backend and frontend deployment targets.
--   [ ] Add root README with project overview.
--   [ ] Create `.gitignore` and safe `.env.example` files.
+- [ ] Create GitHub repository `bloodbondhu-server` (not verifiable here).
+- [ ] Create GitHub repository `bloodbondhu-client`.
+- [ ] Add shared project documentation to both repository roots.
+- [ ] Record both actual repository URLs in `PROJECT_MASTER.md`.
+- [ ] Verify shared documentation copies are synchronized.
+- [ ] Confirm frontend UI library.
+- [ ] Confirm backend and frontend deployment targets.
+- [x] Add root README with project overview.
+- [x] Create `.gitignore` and safe `.env.example` files.
 
-## Phase 1 --- Backend foundation
+## Phase 1 — Backend foundation
 
-- [x] Initialize Node.js and TypeScript backend.
-- [x] Configure development and production scripts.
-- [x] Install and configure Express.
-- [x] Configure environment validation.
-- [x] Connect MongoDB Atlas.
-- [x] Establish modular folder structure.
-- [x] Add CORS and Helmet configuration.
-- [x] Add request logging.
-- [x] Add centralized 404 and error handlers.
--   [ ] Add `GET /api/health`.
--   [ ] Verify server startup and database connection.
+- [x] Node.js/TypeScript, scripts, Express, environment validation.
+- [x] MongoDB connection, modular structure.
+- [x] CORS, Helmet, logging, 404 and error handlers, health check.
+- [x] Database indexes.
+- [ ] Verify startup against your Atlas cluster after this update.
 
-## Phase 2 --- Authentication and security
+## Phase 2 — Authentication and security
 
-- [x] Verify current BetterAuth + Express integration approach.
-- [x] Configure BetterAuth and MongoDB adapter.
-- [x] Configure registration with donor as default role.
-- [x] Configure login and session handling.
-- [x] Link BetterAuth identity to application user profile.
-- [x] Configure JWT issuance/verification contract.
-- [x] Implement Express authentication middleware.
-- [x] Implement role authorization middleware.
-- [x] Implement active/blocked account checks.
--   [ ] Test expired, malformed, and missing tokens.
+- [x] Better Auth with MongoDB adapter, JWT issue and verification.
+- [x] Registration with avatar, validated fields and donor default.
+- [x] Trusted frontend origin.
+- [x] Authentication, role and active/blocked middleware.
+- [x] Test expired, tampered, malformed and missing tokens.
 - [x] Test role escalation and blocked-account attempts.
 
-## Phase 3 --- User management
+## Phase 3 — User management
 
--   [ ] Define application user profile model.
-- [x] Implement `GET /api/users/me`.
--   [ ] Implement `PATCH /api/users/me`.
--   [ ] Keep email immutable through profile update.
--   [ ] Implement admin user listing and filtering.
--   [ ] Implement block/unblock.
--   [ ] Implement donor-to-volunteer promotion.
--   [ ] Implement donor/volunteer-to-admin promotion.
--   [ ] Add authorization and validation tests.
+- [x] `GET` / `PATCH /api/users/me`, email immutable.
+- [x] Admin listing and filtering with avatar.
+- [x] Block/unblock, role changes, request-creation permission.
 
-## Phase 4 --- Donation management
+## Phase 4 — Donation management
 
--   [ ] Define donation request model and status enum.
--   [ ] Implement create request (server derives requester identity).
--   [ ] Enforce active-account requirement.
--   [ ] Implement public pending-request listing.
--   [ ] Implement request detail endpoint with required access policy.
--   [ ] Implement donor's own request listing.
--   [ ] Implement pagination and status filtering.
--   [ ] Implement owner-authorized edit and delete.
--   [ ] Implement accept request with atomic pending-to-inprogress
-    transition.
--   [ ] Store donor identity on acceptance.
--   [ ] Implement valid done/canceled transitions.
--   [ ] Implement admin all-request management.
--   [ ] Implement volunteer read/filter/status-only permissions.
--   [ ] Test concurrent acceptance and unauthorized operations.
+- [x] Spec-aligned structure and statuses.
+- [x] Create, public list, my requests, all requests, details.
+- [x] Edit and delete with ownership checks.
+- [x] Atomic acceptance with donor details.
+- [x] Done/canceled for owner, assigned donor, volunteer, admin.
+- [x] Verify transaction behavior at runtime (local replica set).
+- [x] Automated lifecycle tests.
+- [x] Migration script for old records.
+- [ ] Run the migration on your database.
 
-## Phase 5 --- Donor search
+## Phase 5 — Donor search
 
--   [ ] Obtain Bangladesh district/upazila source data from assignment
-    resource.
--   [ ] Decide whether data is bundled or imported into reference
-    collections.
--   [ ] Implement blood group/district/upazila filters.
--   [ ] Return active donors only.
--   [ ] Add input validation and indexes.
--   [ ] Test empty and matching search results.
+- [x] Public search: active, visible, eligible donors; public fields only.
+- [x] Donor opt-in/opt-out tested.
+- [x] Bangladesh location data bundled and validated.
+- [x] Automated donor-search tests.
 
-## Phase 6 --- Funding and Stripe
+## Phase 6 — Funding and Stripe
 
--   [ ] Confirm Stripe account, supported operating model, and test-mode
-    access.
--   [ ] Define payment and funding data models.
--   [ ] Implement payment session creation on server.
--   [ ] Implement success/cancel return handling.
--   [ ] Verify payment with Stripe server-side.
--   [ ] Handle webhook signature verification.
--   [ ] Make webhook processing idempotent.
--   [ ] Record successful funding only after verification.
--   [ ] Implement funding history endpoint.
--   [ ] Implement total funding aggregation.
--   [ ] Test success, failure, cancellation, duplicate webhook, and
-    invalid signature.
+- [!] Confirm Stripe account availability (Bangladesh is not supported for businesses).
+- [x] Data models, checkout session, server-side confirmation.
+- [x] Webhook signature verification and idempotent recording.
+- [x] Funding history and total.
+- [x] Tests for unpaid, bad signature and duplicate delivery (Stripe network calls faked).
+- [-] Success/cancel return handling (URLs set; pages belong to the frontend).
+- [ ] Real Stripe test-mode payment.
 
-## Phase 7 --- Dashboard statistics
+## Phase 7 — Dashboard statistics
 
--   [ ] Implement total user/donor count.
--   [ ] Implement total donation request count.
--   [ ] Implement verified total funding.
--   [ ] Restrict statistics endpoint to allowed roles.
--   [ ] Implement daily/weekly/monthly request aggregation if time
-    permits.
--   [ ] Test aggregation against known database fixtures.
+- [x] User, donor, request and funding totals.
+- [x] Admin/volunteer restriction.
+- [x] Daily/weekly/monthly chart data.
+- [x] Aggregation tests.
 
-## Phase 8 --- AI chatbot
+## Phase 8 — AI chatbot
 
--   [ ] Confirm Gemini SDK/API version and model.
--   [ ] Store Gemini API key securely.
--   [ ] Define safe blood-donation system instructions.
--   [ ] Implement chatbot service and endpoint.
--   [ ] Validate input and apply rate limits.
--   [ ] Handle provider errors and usage limits.
--   [ ] Include personal-medical-advice disclaimer.
--   [ ] Test eligibility, preparation, process, aftercare, and off-topic
-    prompts.
+- [x] Endpoint, validation, rate limit, provider error handling.
+- [x] Safety instructions and medical disclaimer.
+- [x] Tests with a faked provider.
+- [ ] Set a real API key and confirm the model responds.
+- [ ] Test eligibility, preparation, process, aftercare and off-topic prompts.
 
 ## Phase 9 --- Frontend integration
 
@@ -169,9 +143,9 @@
 
 ## Phase 10 --- Testing, deployment, and submission
 
--   [ ] Test backend endpoints with Postman or automated tests.
--   [ ] Test all role and ownership boundaries.
--   [ ] Test validation and error responses.
+- [x] Test backend endpoints with automated tests (local).
+- [-] Test all role and ownership boundaries (main paths covered, not exhaustive).
+- [x] Test validation and error responses.
 -   [ ] Test frontend route reloads.
 -   [ ] Configure production environment variables.
 -   [ ] Configure production CORS allowlist.
@@ -180,37 +154,20 @@
 -   [ ] Verify live URL and all routes.
 -   [ ] Verify payment provider test/live configuration.
 -   [ ] Verify no production CORS, 404, or 504 errors.
--   [ ] Complete README.
+- [-] Complete README (live URL missing).
 -   [ ] Confirm at least 12 meaningful server commits.
 -   [ ] Confirm at least 20 meaningful client commits.
 -   [ ] Final assignment requirement review.
 
 ## Current blockers and open questions
 
-  -----------------------------------------------------------------------
-  Item                    Status                  Next action
-  ----------------------- ----------------------- -----------------------
-  BetterAuth JWT          Open                    Verify current
-  integration details                             BetterAuth
-                                                  documentation and
-                                                  selected version before
-                                                  implementation
-
-  Frontend UI library     Open                    Choose one and record
-                                                  it in `ARCHITECTURE.md`
-
-  Stripe                  Open                    Confirm account and
-  availability/account                            payment flow
-  configuration                                   suitability
-
-  Hosting provider        Open                    Choose backend and
-                                                  frontend deployment
-                                                  targets
-
-  Tests framework         Open                    Choose a test runner
-                                                  and API testing
-                                                  strategy
-  -----------------------------------------------------------------------
+| Item | Status | Next action |
+|---|---|---|
+| Stripe availability | Open | Confirm test keys or choose SSLCommerz |
+| Gemini key | Open | Create and test |
+| Frontend UI library | Open | Choose one |
+| Hosting and cross-domain cookies | Open | Choose hosts; see ARCHITECTURE.md §8 |
+| `IMPLEMENTATION_ROADMAP.md`, `PROJECT_CONTINUATION_INSTRUCTION.md` | Referenced but not in the archive | Add them or remove the references |
 
 ## Recent verified completions
 
@@ -221,6 +178,9 @@
 | 2026-12-19 | Backend startup and database connection | MongoDB connected successfully; API listening on port 5000; `/auth/ok` returned HTTP 200. |
 | 2026-12-20 | Admin donation-request permission control | Previously implemented and verified as part of user management. |
 | 2026-12-20 | Donation request lifecycle implementation | Typecheck and production build passed; lifecycle code reviewed. Runtime transaction verification remains outstanding. |
+| 2026-12-20 | Privacy-aware public donor search implementation | Typecheck and production build passed; public search endpoint returned HTTP 200 with pagination. Donor opt-in/opt-out runtime behavior remains unverified. |
+| 2026-12-21 | Backend audit and completion | 27/27 tests, typecheck, build, migration check, 0 audit findings; external services not tested. |
+
 ## Commit count
 
 -   **Server-side meaningful commits:** 0 / 12 minimum (count from `bloodbondhu-server` only)

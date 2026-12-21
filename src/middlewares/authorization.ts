@@ -1,132 +1,86 @@
-
 import type { RequestHandler } from "express";
 import { ObjectId } from "mongodb";
 
 import { getMongoDatabase } from "../config/database";
+import { USER_ROLES, type UserRole, type UserStatus } from "../utils/constants";
+import { ApiError } from "../utils/ApiError";
 
-export type UserRole = "donor" | "volunteer" | "admin";
+export type { UserRole };
 
-interface UserDocument {
-    _id: ObjectId;
-    email: string;
-    name: string;
-    role?: string;
-    status?: string;
-    canCreateDonationRequests?: boolean;
-    bloodGroup?: string;
-    district?: string;
-    upazila?: string;
-}
-
-interface CurrentUser {
+export interface CurrentUser {
     id: string;
     email: string;
     name: string;
+    avatar: string | null;
     role: UserRole;
-    status: "active";
-    canCreateDonationRequests: boolean;
+    status: UserStatus;
     bloodGroup?: string;
     district?: string;
     upazila?: string;
+    donorSearchVisible: boolean;
+    canCreateDonationRequests: boolean;
 }
 
-export const loadActiveUser: RequestHandler = async (
-    _req,
-    res,
-    next,
-) => {
-    try {
-        const authUser = res.locals.authUser as
-            | { id?: string }
-            | undefined;
+export function toCurrentUser(user: Record<string, any>): CurrentUser {
+    return {
+        id: user._id.toString(),
+        email: user.email,
+        name: user.name,
+        avatar: user.image ?? null,
+        role: user.role,
+        status: user.status === "active" ? "active" : "blocked",
+        bloodGroup: user.bloodGroup,
+        district: user.district,
+        upazila: user.upazila,
+        donorSearchVisible: user.donorSearchVisible === true,
+        canCreateDonationRequests: user.canCreateDonationRequests !== false,
+    };
+}
 
-        const userId = authUser?.id;
+/** Loads role and status from the database, never from the token. */
+export const loadUser: RequestHandler = async (_req, res, next) => {
+    const userId: unknown = res.locals.authUser?.id;
 
-        if (!userId || !/^[a-fA-F0-9]{24}$/.test(userId)) {
-            res.status(401).json({
-                success: false,
-                message: "Invalid user identity.",
-            });
-            return;
-        }
-
-        const user = await getMongoDatabase()
-            .collection<UserDocument>("user")
-            .findOne({
-                _id: new ObjectId(userId),
-            });
-
-        if (!user) {
-            res.status(401).json({
-                success: false,
-                message: "User account not found.",
-            });
-            return;
-        }
-
-        if (user.status !== "active") {
-            res.status(403).json({
-                success: false,
-                message: "Your account is blocked or inactive.",
-            });
-            return;
-        }
-
-        if (
-            user.role !== "donor" &&
-            user.role !== "volunteer" &&
-            user.role !== "admin"
-        ) {
-            res.status(403).json({
-                success: false,
-                message: "Your account has an invalid role.",
-            });
-            return;
-        }
-
-        const currentUser: CurrentUser = {
-            id: user._id.toString(),
-            email: user.email,
-            name: user.name,
-            role: user.role,
-            status: "active",
-            bloodGroup: user.bloodGroup,
-            district: user.district,
-            upazila: user.upazila,
-            canCreateDonationRequests:
-                user.canCreateDonationRequests !== false,
-        };
-
-        res.locals.currentUser = currentUser;
-
-        next();
-    } catch (error) {
-        next(error);
+    if (typeof userId !== "string" || !/^[a-fA-F0-9]{24}$/.test(userId)) {
+        throw new ApiError(401, "Invalid user identity.");
     }
+
+    const user = await getMongoDatabase()
+        .collection("user")
+        .findOne({ _id: new ObjectId(userId) });
+
+    if (!user) {
+        throw new ApiError(401, "User account not found.");
+    }
+
+    if (!(USER_ROLES as readonly unknown[]).includes(user.role)) {
+        throw new ApiError(403, "Your account has an invalid role.");
+    }
+
+    res.locals.currentUser = toCurrentUser(user);
+    next();
 };
 
-export function requireRoles(
-    ...allowedRoles: UserRole[]
-): RequestHandler {
+const requireActive: RequestHandler = (_req, res, next) => {
+    if (res.locals.currentUser.status !== "active") {
+        throw new ApiError(403, "Your account is blocked or inactive.");
+    }
+
+    next();
+};
+
+export const loadActiveUser = [loadUser, requireActive];
+
+export function requireRoles(...allowedRoles: UserRole[]): RequestHandler {
     return (_req, res, next) => {
-        const currentUser = res.locals.currentUser as
-            | CurrentUser
-            | undefined;
+        const currentUser = res.locals.currentUser as CurrentUser | undefined;
 
         if (!currentUser) {
-            res.status(401).json({
-                success: false,
-                message: "Authentication required.",
-            });
-            return;
+            throw new ApiError(401, "Authentication required.");
         }
 
         if (!allowedRoles.includes(currentUser.role)) {
-            res.status(403).json({
-                success: false,
-                message: "You do not have permission to access this resource.",
-            });
-            return;
+            throw new ApiError(403, "You do not have permission to access this resource.");
         }
 
         next();

@@ -1,476 +1,195 @@
+import type { RequestHandler } from "express";
 import { ObjectId } from "mongodb";
 
 import { getMongoDatabase } from "../../config/database";
+import { toCurrentUser } from "../../middlewares/authorization";
+import { ApiError } from "../../utils/ApiError";
+import { addCalendarMonths, DONATION_COOLDOWN_MONTHS } from "../../utils/dates";
+import { getCurrentUser, paginate, parse, parseId } from "../../utils/request";
+import { resolveLocation } from "../locations/locations.data";
 import {
+    donorSearchQuerySchema,
     listUsersQuerySchema,
     updateMyProfileSchema,
-    updateUserStatusSchema,
-    updateUserRoleSchema,
     updateUserRequestPermissionSchema,
+    updateUserRoleSchema,
+    updateUserStatusSchema,
 } from "./users.validation";
-import type { RequestHandler } from "express";
 
-const OBJECT_ID_HEX_REGEX = /^[0-9a-fA-F]{24}$/;
+const users = () => getMongoDatabase().collection("user");
 
-function parseObjectIdParam(
-    value: string | string[] | undefined,
-): { id: string; objectId: ObjectId } | null {
-    if (typeof value !== "string" || !OBJECT_ID_HEX_REGEX.test(value)) {
-        return null;
+async function updateUser(id: ObjectId, fields: Record<string, unknown>) {
+    const updated = await users().findOneAndUpdate(
+        { _id: id },
+        { $set: { ...fields, updatedAt: new Date() } },
+        { returnDocument: "after" },
+    );
+
+    if (!updated) {
+        throw new ApiError(404, "User not found.");
     }
 
-    return {
-        id: value,
-        objectId: new ObjectId(value),
-    };
+    return toCurrentUser(updated);
 }
 
 export const getMyProfile: RequestHandler = (_req, res) => {
-    const currentUser = res.locals.currentUser;
-
-    if (!currentUser) {
-        res.status(401).json({
-            success: false,
-            message: "Authentication required.",
-        });
-        return;
-    }
-
-    res.status(200).json({
+    res.json({
         success: true,
         message: "Profile retrieved successfully.",
-        user: currentUser,
+        user: getCurrentUser(res),
     });
 };
 
+export const updateMyProfile: RequestHandler = async (req, res) => {
+    const currentUser = getCurrentUser(res);
+    const { avatar, ...fields } = parse(
+        updateMyProfileSchema,
+        req.body,
+        "Invalid profile update data.",
+    );
 
-export const updateMyProfile: RequestHandler = async (req, res, next) => {
-    try {
-        const currentUser = res.locals.currentUser;
-
-        if (!currentUser) {
-            res.status(401).json({
-                success: false,
-                message: "Authentication required.",
-            });
-            return;
-        }
-
-        const validation = updateMyProfileSchema.safeParse(req.body);
-
-        if (!validation.success) {
-            res.status(400).json({
-                success: false,
-                message: "Invalid profile update data.",
-                errors: validation.error.flatten(),
-            });
-            return;
-        }
-
-        const updatedUser = await getMongoDatabase()
-            .collection("user")
-            .findOneAndUpdate(
-                {
-                    _id: new ObjectId(currentUser.id),
-                    status: "active",
-                },
-                {
-                    $set: validation.data,
-                },
-                {
-                    returnDocument: "after",
-                    projection: {
-                        email: 1,
-                        name: 1,
-                        role: 1,
-                        status: 1,
-                        bloodGroup: 1,
-                        district: 1,
-                        upazila: 1,
-                    },
-                },
-            );
-
-        if (!updatedUser) {
-            res.status(404).json({
-                success: false,
-                message: "User profile not found.",
-            });
-            return;
-        }
-
-        res.status(200).json({
-            success: true,
-            message: "Profile updated successfully.",
-            user: {
-                id: updatedUser._id.toString(),
-                email: updatedUser.email,
-                name: updatedUser.name,
-                role: updatedUser.role,
-                status: updatedUser.status,
-                bloodGroup: updatedUser.bloodGroup,
-                district: updatedUser.district,
-                upazila: updatedUser.upazila,
-            },
-        });
-    } catch (error) {
-        next(error);
+    if (fields.donorSearchVisible !== undefined && currentUser.role !== "donor") {
+        throw new ApiError(403, "Only donors can change donor search visibility.");
     }
-};
 
-export const listUsers: RequestHandler = async (req, res, next) => {
-    try {
-        const validation = listUsersQuerySchema.safeParse(req.query);
-
-        if (!validation.success) {
-            res.status(400).json({
-                success: false,
-                message: "Invalid user listing filters.",
-                errors: validation.error.flatten(),
-            });
-            return;
-        }
-
-        const { role, status, page, limit } = validation.data;
-
-        const filter: {
-            role?: "donor" | "volunteer" | "admin";
-            status?: "active" | "blocked";
-        } = {};
-
-        if (role) filter.role = role;
-        if (status) filter.status = status;
-
-        const collection = getMongoDatabase().collection("user");
-
-        const [users, total] = await Promise.all([
-            collection
-                .find(filter, {
-                    projection: {
-                        email: 1,
-                        name: 1,
-                        role: 1,
-                        status: 1,
-                        bloodGroup: 1,
-                        district: 1,
-                        upazila: 1,
-                        createdAt: 1,
-                    },
-                })
-                .sort({ createdAt: -1, _id: -1 })
-                .skip((page - 1) * limit)
-                .limit(limit)
-                .toArray(),
-
-            collection.countDocuments(filter),
-        ]);
-
-        res.status(200).json({
-            success: true,
-            message: "Users retrieved successfully.",
-            pagination: {
-                page,
-                limit,
-                total,
-                totalPages: Math.ceil(total / limit),
-            },
-            users: users.map((user) => {
-                const { _id, ...userData } = user;
-
-                return {
-                    id: _id.toString(),
-                    ...userData,
-                };
-            }),
-        });
-    } catch (error) {
-        next(error);
-    }
-};
-
-export const updateUserStatus: RequestHandler = async (
-    req,
-    res,
-    next,
-) => {
-    try {
-        const currentUser = res.locals.currentUser;
-
-        if (!currentUser) {
-            res.status(401).json({
-                success: false,
-                message: "Authentication required.",
-            });
-            return;
-        }
-
-        const parsedUser = parseObjectIdParam(req.params.id);
-
-        if (!parsedUser) {
-            res.status(400).json({
-                success: false,
-                message: "Invalid user ID.",
-            });
-            return;
-        }
-
-        const { id: userId, objectId: targetUserId } = parsedUser;
-
-        const validation = updateUserStatusSchema.safeParse(req.body);
-
-        if (!validation.success) {
-            res.status(400).json({
-                success: false,
-                message: "Invalid user status.",
-                errors: validation.error.flatten(),
-            });
-            return;
-        }
-
-        const { status } = validation.data;
-
-        if (
-            userId === currentUser.id &&
-            status === "blocked"
-        ) {
-            res.status(400).json({
-                success: false,
-                message: "You cannot block your own account.",
-            });
-            return;
-        }
-
-        const updatedUser = await getMongoDatabase()
-            .collection("user")
-            .findOneAndUpdate(
-                {
-                    _id: targetUserId,
-                },
-                {
-                    $set: {
-                        status,
-                        updatedAt: new Date(),
-                    },
-                },
-                {
-                    returnDocument: "after",
-                    projection: {
-                        email: 1,
-                        name: 1,
-                        role: 1,
-                        status: 1,
-                        bloodGroup: 1,
-                        district: 1,
-                        upazila: 1,
-                    },
-                },
-            );
-
-        if (!updatedUser) {
-            res.status(404).json({
-                success: false,
-                message: "User not found.",
-            });
-            return;
-        }
-
-        res.status(200).json({
-            success: true,
-            message: `User ${status === "blocked" ? "blocked" : "activated"} successfully.`,
-            user: {
-                id: updatedUser._id.toString(),
-                email: updatedUser.email,
-                name: updatedUser.name,
-                role: updatedUser.role,
-                status: updatedUser.status,
-                bloodGroup: updatedUser.bloodGroup,
-                district: updatedUser.district,
-                upazila: updatedUser.upazila,
-            },
-        });
-    } catch (error) {
-        next(error);
-    }
-};
-
-export const updateUserRole: RequestHandler = async (
-    req,
-    res,
-    next,
-) => {
-    try {
-        const currentUser = res.locals.currentUser;
-
-        if (!currentUser) {
-            res.status(401).json({
-                success: false,
-                message: "Authentication required.",
-            });
-            return;
-        }
-
-        const parsedUser = parseObjectIdParam(req.params.id);
-
-        if (!parsedUser) {
-            res.status(400).json({
-                success: false,
-                message: "Invalid user ID.",
-            });
-            return;
-        }
-
-        const { id: userId, objectId: targetUserId } = parsedUser;
-
-        const validation = updateUserRoleSchema.safeParse(req.body);
-
-        if (!validation.success) {
-            res.status(400).json({
-                success: false,
-                message: "Invalid user role.",
-                errors: validation.error.flatten(),
-            });
-            return;
-        }
-
-        if (userId === currentUser.id) {
-            res.status(400).json({
-                success: false,
-                message: "You cannot change your own role.",
-            });
-            return;
-        }
-
-        const updatedUser = await getMongoDatabase()
-            .collection("user")
-            .findOneAndUpdate(
-                {
-                    _id: targetUserId,
-                },
-                {
-                    $set: {
-                        role: validation.data.role,
-                        updatedAt: new Date(),
-                    },
-                },
-                {
-                    returnDocument: "after",
-                    projection: {
-                        email: 1,
-                        name: 1,
-                        role: 1,
-                        status: 1,
-                        bloodGroup: 1,
-                        district: 1,
-                        upazila: 1,
-                    },
-                },
-            );
-
-        if (!updatedUser) {
-            res.status(404).json({
-                success: false,
-                message: "User not found.",
-            });
-            return;
-        }
-
-        res.status(200).json({
-            success: true,
-            message: "User role updated successfully.",
-            user: {
-                id: updatedUser._id.toString(),
-                email: updatedUser.email,
-                name: updatedUser.name,
-                role: updatedUser.role,
-                status: updatedUser.status,
-                bloodGroup: updatedUser.bloodGroup,
-                district: updatedUser.district,
-                upazila: updatedUser.upazila,
-            },
-        });
-    } catch (error) {
-        next(error);
-    }
-};
-
-export const updateUserRequestPermission: RequestHandler = async (
-    req,
-    res,
-    next,
-) => {
-    try {
-        const parsedUser = parseObjectIdParam(req.params.id);
-
-        if (!parsedUser) {
-            res.status(400).json({
-                success: false,
-                message: "Invalid user ID.",
-            });
-            return;
-        }
-
-        const validation = updateUserRequestPermissionSchema.safeParse(
-            req.body,
+    if (fields.district !== undefined || fields.upazila !== undefined) {
+        const location = resolveLocation(
+            fields.district ?? currentUser.district ?? "",
+            fields.upazila ?? currentUser.upazila ?? "",
         );
 
-        if (!validation.success) {
-            res.status(400).json({
-                success: false,
-                message: "Invalid donation request permission.",
-                errors: validation.error.flatten(),
-            });
-            return;
+        if (!location) {
+            throw new ApiError(400, "Invalid district and upazila combination.");
         }
 
-        const updatedUser = await getMongoDatabase()
-            .collection("user")
-            .findOneAndUpdate(
-                {
-                    _id: parsedUser.objectId,
-                },
-                {
-                    $set: {
-                        canCreateDonationRequests:
-                            validation.data.canCreateDonationRequests,
-                        updatedAt: new Date(),
-                    },
-                },
-                {
-                    returnDocument: "after",
-                    projection: {
-                        email: 1,
-                        name: 1,
-                        role: 1,
-                        status: 1,
-                        canCreateDonationRequests: 1,
-                    },
-                },
-            );
-
-        if (!updatedUser) {
-            res.status(404).json({
-                success: false,
-                message: "User not found.",
-            });
-            return;
-        }
-
-        res.status(200).json({
-            success: true,
-            message: validation.data.canCreateDonationRequests
-                ? "Donation request creation permission enabled."
-                : "Donation request creation permission disabled.",
-            user: {
-                id: updatedUser._id.toString(),
-                email: updatedUser.email,
-                name: updatedUser.name,
-                role: updatedUser.role,
-                status: updatedUser.status,
-                canCreateDonationRequests:
-                    updatedUser.canCreateDonationRequests,
-            },
-        });
-    } catch (error) {
-        next(error);
+        Object.assign(fields, location);
     }
+
+    const user = await updateUser(new ObjectId(currentUser.id), {
+        ...fields,
+        // Better Auth stores the avatar in its `image` field.
+        ...(avatar ? { image: avatar } : {}),
+    });
+
+    res.json({ success: true, message: "Profile updated successfully.", user });
+};
+
+export const listUsers: RequestHandler = async (req, res) => {
+    const { role, status, page, limit } = parse(
+        listUsersQuerySchema,
+        req.query,
+        "Invalid user listing filters.",
+    );
+    const filter = { ...(role && { role }), ...(status && { status }) };
+
+    const [documents, total] = await Promise.all([
+        users()
+            .find(filter)
+            .sort({ createdAt: -1, _id: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .toArray(),
+        users().countDocuments(filter),
+    ]);
+
+    res.json({
+        success: true,
+        message: "Users retrieved successfully.",
+        pagination: paginate(page, limit, total),
+        users: documents.map((user) => ({ ...toCurrentUser(user), createdAt: user.createdAt })),
+    });
+};
+
+export const updateUserStatus: RequestHandler = async (req, res) => {
+    const id = parseId(req.params.id, "user ID");
+    const { status } = parse(updateUserStatusSchema, req.body, "Invalid user status.");
+
+    if (id.toString() === getCurrentUser(res).id && status === "blocked") {
+        throw new ApiError(400, "You cannot block your own account.");
+    }
+
+    const user = await updateUser(id, { status });
+
+    res.json({
+        success: true,
+        message: `User ${status === "blocked" ? "blocked" : "activated"} successfully.`,
+        user,
+    });
+};
+
+export const updateUserRole: RequestHandler = async (req, res) => {
+    const id = parseId(req.params.id, "user ID");
+    const { role } = parse(updateUserRoleSchema, req.body, "Invalid user role.");
+
+    if (id.toString() === getCurrentUser(res).id) {
+        throw new ApiError(400, "You cannot change your own role.");
+    }
+
+    const user = await updateUser(id, { role });
+
+    res.json({ success: true, message: "User role updated successfully.", user });
+};
+
+export const updateUserRequestPermission: RequestHandler = async (req, res) => {
+    const id = parseId(req.params.id, "user ID");
+    const fields = parse(
+        updateUserRequestPermissionSchema,
+        req.body,
+        "Invalid donation request permission.",
+    );
+    const user = await updateUser(id, fields);
+
+    res.json({
+        success: true,
+        message: fields.canCreateDonationRequests
+            ? "Donation request creation permission enabled."
+            : "Donation request creation permission disabled.",
+        user,
+    });
+};
+
+export const searchDonors: RequestHandler = async (req, res) => {
+    const { bloodGroup, district, upazila, page, limit } = parse(
+        donorSearchQuerySchema,
+        req.query,
+        "Choose a blood group, district and upazila.",
+    );
+    const location = resolveLocation(district, upazila);
+
+    if (!location) {
+        throw new ApiError(400, "Invalid district and upazila combination.");
+    }
+
+    const filter = {
+        role: "donor",
+        status: "active",
+        donorSearchVisible: true,
+        bloodGroup,
+        ...location,
+        // Eligible: not already committed to a request, and past the cooldown.
+        activeDonationRequestId: null,
+        $or: [
+            { lastDonationAt: null },
+            { lastDonationAt: { $lte: addCalendarMonths(new Date(), -DONATION_COOLDOWN_MONTHS) } },
+        ],
+    };
+
+    const [donors, total] = await Promise.all([
+        users()
+            .find(filter, {
+                projection: { _id: 0, name: 1, bloodGroup: 1, district: 1, upazila: 1 },
+            })
+            .sort({ createdAt: -1, _id: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .toArray(),
+        users().countDocuments(filter),
+    ]);
+
+    res.json({
+        success: true,
+        message: "Donors retrieved successfully.",
+        pagination: paginate(page, limit, total),
+        donors,
+    });
 };

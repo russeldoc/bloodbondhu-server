@@ -1,10 +1,11 @@
 import mongoose from "mongoose";
+import type { ClientSession } from "mongodb";
 import { env } from "./env";
 
 export async function connectDatabase(): Promise<void> {
   mongoose.set("strictQuery", true);
   await mongoose.connect(env.MONGODB_URI, {
-    dbName: "bloodbondhu",
+    dbName: env.MONGODB_DB_NAME,
     serverSelectionTimeoutMS: 10_000,
   });
   console.log("MongoDB connected successfully.");
@@ -44,4 +45,17 @@ export function getMongoClient() {
   }
 
   return mongoose.connection.getClient();
+}
+
+/** Runs `work` in a transaction. MongoDB retries it on write conflicts. */
+export async function runInTransaction<T>(
+  work: (session: ClientSession) => Promise<T>,
+): Promise<T> {
+  const session = getMongoClient().startSession();
+
+  try {
+    return await session.withTransaction(() => work(session));
+  } finally {
+    await session.endSession();
+  }
 }

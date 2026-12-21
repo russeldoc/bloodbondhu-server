@@ -3,11 +3,14 @@ import { env } from "./config/env";
 import { connectDatabase } from "./config/database";
 import { createAuth } from "./config/auth";
 import { createApp } from "./app";
+import { ensureIndexes } from "./config/indexes";
 import mongoose from "mongoose";
 
 async function startServer(): Promise<void> {
   // Connect to MongoDB first.
   await connectDatabase();
+
+  await ensureIndexes();
 
   // Initialize Better Auth after the database connection.
   const auth = createAuth();

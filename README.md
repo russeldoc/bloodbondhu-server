@@ -1,52 +1,48 @@
-# BloodBondhu Server
+# BloodBondhu API
 
-Express + TypeScript backend for the BloodBondhu blood donation application.
+Backend for BloodBondhu, which connects blood donors with people who need blood.
 
-## Requirements
+**Live URL:** to be added after deployment.
 
-- Node.js 20.11 or newer
-- npm
-- MongoDB Atlas database
+## Features
 
-## Local setup
+Registration and JWT-protected APIs (Better Auth), donor/volunteer/admin roles, donation request lifecycle, donor search, Stripe funding, dashboard statistics, Bangladesh location data and a Gemini blood-donation chatbot.
 
-1. Install dependencies:
+## Setup
 
-   ```bash
-   npm install
-   ```
+Needs Node.js 20.19+ and MongoDB running as a replica set (Atlas works).
 
-2. Create your local environment file:
+```bash
+npm ci
+cp .env.example .env   # then fill in the values
+npm run dev
+```
 
-   ```bash
-   cp .env.example .env
-   ```
+| Command | Purpose |
+|---|---|
+| `npm run typecheck` | Type-check source and tests |
+| `npm run build` / `npm start` | Production build and run |
+| `npm test` | End-to-end tests (see below) |
+| `npm run migrate` | Report old-format data; add `-- --apply` to convert it |
 
-3. Replace `MONGODB_URI` in `.env` with your MongoDB Atlas connection string. Set `CLIENT_ORIGIN` to the client app origin.
+Tests use the database `bloodbondhu_test` and **drop it** on each run. They expect a local replica set at `mongodb://127.0.0.1:27017/?replicaSet=rs0`; override with `TEST_MONGODB_URI`. Stripe and Gemini are faked.
 
-4. Start the development server:
+For local Stripe webhooks: `stripe listen --forward-to localhost:5000/api/payments/webhook`, then put the printed `whsec_` value in `.env`.
 
-   ```bash
-   npm run dev
-   ```
+## First admin
 
-## Scripts
+Register normally, then in MongoDB:
 
-- `npm run dev` — development server with automatic restart
-- `npm run typecheck` — TypeScript type checking
-- `npm run build` — compile TypeScript into `dist/`
-- `npm start` — run the compiled production server
+```js
+db.user.updateOne({ email: "you@example.com" }, { $set: { role: "admin" } })
+```
 
-## Health endpoint
+## npm packages
 
-`GET http://localhost:5000/api/health`
+express, better-auth, @better-auth/mongo-adapter, mongodb, mongoose, jose, zod, stripe, express-rate-limit, helmet, cors, morgan, dotenv.
 
-Returns HTTP 200 when MongoDB is connected and HTTP 503 when the database is unavailable.
+## Data credit
 
-## Environment variables
+District and upazila data: [nuhil/bangladesh-geocode](https://github.com/nuhil/bangladesh-geocode), MIT.
 
-See `.env.example`. Never commit `.env` or expose server secrets in the client repository.
-
-## Repository separation
-
-This repository contains backend code only. The Next.js frontend lives in the separate `bloodbondhu-client` repository.
+The API contract is in `ARCHITECTURE.md`.

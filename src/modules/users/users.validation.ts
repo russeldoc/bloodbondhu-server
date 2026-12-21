@@ -1,75 +1,42 @@
-
 import { z } from "zod";
 
-const bloodGroups = [
-    "A+",
-    "A-",
-    "B+",
-    "B-",
-    "AB+",
-    "AB-",
-    "O+",
-    "O-",
-] as const;
+import { BLOOD_GROUPS, USER_ROLES, USER_STATUSES } from "../../utils/constants";
+import { paginationShape } from "../../utils/request";
+
+const location = z.string().trim().min(1).max(100);
 
 export const updateMyProfileSchema = z
     .object({
         name: z.string().trim().min(2).max(100).optional(),
-
-        bloodGroup: z.enum(bloodGroups).optional(),
-
-        district: z.string().trim().min(1).max(100).optional(),
-
-        upazila: z.string().trim().min(1).max(100).optional(),
+        avatar: z.url({ protocol: /^https?$/ }).max(2000).optional(),
+        bloodGroup: z.enum(BLOOD_GROUPS).optional(),
+        donorSearchVisible: z.boolean().optional(),
+        district: location.optional(),
+        upazila: location.optional(),
     })
     .strict()
-    .refine(
-        (data) => Object.keys(data).length > 0,
-        {
-            message: "At least one profile field must be provided.",
-        },
-    );
-
-export type UpdateMyProfileInput = z.infer<
-    typeof updateMyProfileSchema
->;
+    .refine((data) => Object.keys(data).length > 0, {
+        message: "At least one profile field must be provided.",
+    });
 
 export const listUsersQuerySchema = z.object({
-    role: z.enum(["donor", "volunteer", "admin"]).optional(),
-
-    status: z.enum(["active", "blocked"]).optional(),
-
-    page: z.coerce.number().int().min(1).default(1),
-
-    limit: z.coerce.number().int().min(1).max(100).default(10),
+    role: z.enum(USER_ROLES).optional(),
+    status: z.enum(USER_STATUSES).optional(),
+    ...paginationShape,
 });
 
-export const updateUserStatusSchema = z
-    .object({
-        status: z.enum(["active", "blocked"]),
-    })
-    .strict();
+// The search form has three filters and shows nothing until it is submitted.
+export const donorSearchQuerySchema = z.object({
+    bloodGroup: z.enum(BLOOD_GROUPS),
+    district: location,
+    upazila: location,
+    ...paginationShape,
+});
 
-export type UpdateUserStatusInput = z.infer<
-    typeof updateUserStatusSchema
->;
+export const updateUserStatusSchema = z.object({ status: z.enum(USER_STATUSES) }).strict();
 
-export const updateUserRoleSchema = z
-    .object({
-        role: z.enum(["donor", "volunteer", "admin"]),
-    })
-    .strict();
-
-export type UpdateUserRoleInput = z.infer<
-    typeof updateUserRoleSchema
->;
+export const updateUserRoleSchema = z.object({ role: z.enum(USER_ROLES) }).strict();
 
 export const updateUserRequestPermissionSchema = z
-    .object({
-        canCreateDonationRequests: z.boolean(),
-    })
+    .object({ canCreateDonationRequests: z.boolean() })
     .strict();
-
-export type UpdateUserRequestPermissionInput = z.infer<
-    typeof updateUserRequestPermissionSchema
->;

@@ -1,46 +1,22 @@
-
 import { Router } from "express";
 
+import chatbotRouter from "../modules/chatbot/chatbot.route";
+import dashboardRouter from "../modules/dashboard/dashboard.route";
+import donationRequestsRouter from "../modules/donation-requests/donation-requests.route";
+import { fundingsRouter, paymentsRouter } from "../modules/funding/funding.route";
 import healthRouter from "../modules/health/health.route";
+import locationsRouter from "../modules/locations/locations.route";
 import usersRouter from "../modules/users/users.route";
 
-import { authenticate } from "../middlewares/auth";
-import {
-    loadActiveUser,
-    requireRoles,
-} from "../middlewares/authorization";
-import donationRequestsRouter from "../modules/donation-requests/donation-requests.route";
-
-
 const router = Router();
+
 router.use("/health", healthRouter);
+router.use("/locations", locationsRouter);
 router.use("/users", usersRouter);
 router.use("/donation-requests", donationRequestsRouter);
-
-router.get(
-    "/auth-check",
-    authenticate,
-    loadActiveUser,
-    (req, res) => {
-        res.status(200).json({
-            success: true,
-            message: "Authentication and authorization successful.",
-            user: res.locals.currentUser,
-        });
-    },
-);
-
-router.get(
-    "/admin-check",
-    authenticate,
-    loadActiveUser,
-    requireRoles("admin"),
-    (_req, res) => {
-        res.status(200).json({
-            success: true,
-            message: "Admin access granted.",
-        });
-    },
-);
+router.use("/dashboard", dashboardRouter);
+router.use("/payments", paymentsRouter);
+router.use("/fundings", fundingsRouter);
+router.use("/chatbot", chatbotRouter);
 
 export default router;

@@ -1,80 +1,34 @@
-
 import { Router } from "express";
 
 import { authenticate } from "../../middlewares/auth";
-import {
-    loadActiveUser,
-    requireRoles,
-} from "../../middlewares/authorization";
-
+import { loadActiveUser, requireRoles } from "../../middlewares/authorization";
 import {
     acceptDonationRequest,
-    cancelDonationRequest,
-    completeDonationRequest,
     createDonationRequest,
     getDonationRequestById,
-    listDonationRequests,
+    listAllRequests,
+    listMyRequests,
+    listPublicRequests,
+    removeDonationRequest,
+    setStatus,
     updateDonationRequest,
+    updateDonationStatus,
 } from "./donation-requests.controller";
 
 const router = Router();
+const active = [authenticate, ...loadActiveUser];
 
-// Create a donation request
-router.post(
-    "/",
-    authenticate,
-    loadActiveUser,
-    createDonationRequest,
-);
+router.get("/public", listPublicRequests);
+router.get("/my", ...active, listMyRequests);
+router.get("/", ...active, requireRoles("admin", "volunteer"), listAllRequests);
+router.post("/", ...active, createDonationRequest);
 
-// List donation requests
-router.get(
-    "/",
-    authenticate,
-    loadActiveUser,
-    listDonationRequests,
-);
-
-// Accept a pending donation request (donors only)
-router.patch(
-    "/:id/accept",
-    authenticate,
-    loadActiveUser,
-    requireRoles("donor"),
-    acceptDonationRequest,
-);
-
-// Complete an accepted donation request (donors only)
-router.patch(
-    "/:id/complete",
-    authenticate,
-    loadActiveUser,
-    requireRoles("donor"),
-    completeDonationRequest,
-);
-
-// Cancel a donation request (requester or admin; checked in controller)
-router.patch(
-    "/:id/cancel",
-    authenticate,
-    loadActiveUser,
-    cancelDonationRequest,
-);
-
-// Get a single donation request
-router.get(
-    "/:id",
-    authenticate,
-    loadActiveUser,
-    getDonationRequestById,
-);
-
-// Update a donation request
-router.patch(
-    "/:id",
-    authenticate,
-    loadActiveUser,
-    updateDonationRequest,
-);
+router.get("/:id", ...active, getDonationRequestById);
+router.patch("/:id", ...active, updateDonationRequest);
+router.delete("/:id", ...active, removeDonationRequest);
+router.patch("/:id/accept", ...active, requireRoles("donor"), acceptDonationRequest);
+router.patch("/:id/status", ...active, updateDonationStatus);
+router.patch("/:id/complete", ...active, setStatus("done"));
+router.patch("/:id/cancel", ...active, setStatus("canceled"));
 
 export default router;

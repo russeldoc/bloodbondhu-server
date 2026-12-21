@@ -1,64 +1,30 @@
 import { Router } from "express";
+
 import { authenticate } from "../../middlewares/auth";
-import {
-    loadActiveUser,
-    requireRoles,
-} from "../../middlewares/authorization";
+import { loadActiveUser, loadUser, requireRoles } from "../../middlewares/authorization";
+import { limitPerMinute } from "../../middlewares/rateLimit";
 import {
     getMyProfile,
     listUsers,
+    searchDonors,
     updateMyProfile,
-    updateUserStatus,
-    updateUserRole,
     updateUserRequestPermission,
+    updateUserRole,
+    updateUserStatus,
 } from "./users.controller";
 
 const router = Router();
+const admin = [authenticate, ...loadActiveUser, requireRoles("admin")];
 
-router.get(
-    "/",
-    authenticate,
-    loadActiveUser,
-    requireRoles("admin"),
-    listUsers,
-);
+router.get("/search", limitPerMinute(60), searchDonors);
 
-router.get(
-    "/me",
-    authenticate,
-    loadActiveUser,
-    getMyProfile,
-);
+// Blocked users may still read their profile, so the UI can show their status.
+router.get("/me", authenticate, loadUser, getMyProfile);
+router.patch("/me", authenticate, ...loadActiveUser, updateMyProfile);
 
-router.patch(
-    "/me",
-    authenticate,
-    loadActiveUser,
-    updateMyProfile,
-);
-
-router.patch(
-    "/:id/status",
-    authenticate,
-    loadActiveUser,
-    requireRoles("admin"),
-    updateUserStatus,
-);
-
-router.patch(
-    "/:id/role",
-    authenticate,
-    loadActiveUser,
-    requireRoles("admin"),
-    updateUserRole,
-);
-
-router.patch(
-    "/:id/request-permission",
-    authenticate,
-    loadActiveUser,
-    requireRoles("admin"),
-    updateUserRequestPermission,
-);
+router.get("/", ...admin, listUsers);
+router.patch("/:id/status", ...admin, updateUserStatus);
+router.patch("/:id/role", ...admin, updateUserRole);
+router.patch("/:id/request-permission", ...admin, updateUserRequestPermission);
 
 export default router;

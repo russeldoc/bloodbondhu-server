@@ -145,3 +145,80 @@ below using the template above.
 - Begin donor search.
 
 **Commit:** Pending.
+
+## 2026-12-20 — Privacy-aware public donor search
+
+**Phase/module:** Phase 5 — Donor search
+
+**Goal:** Allow the public to find eligible donors without exposing private account information.
+
+**Files changed:**
+- `src/config/auth.ts`
+- `src/modules/users/users.controller.ts`
+- `src/modules/users/users.route.ts`
+- `src/modules/users/users.validation.ts`
+
+**Implementation:**
+- Added public `GET /api/users/search`.
+- Added blood group, district, and upazila filters with pagination.
+- Restricted results to active donor accounts.
+- Added donor-controlled `donorSearchVisible` setting, defaulting to false.
+- Restricted public search results to name, blood group, district, and upazila.
+- Prevented non-donor users from changing donor search visibility.
+
+**Verification:**
+- `npm run typecheck` passed.
+- `npm run build` passed.
+- Public search request returned HTTP 200 with an empty result and pagination metadata.
+- Donor opt-in/opt-out behavior has not been runtime-tested.
+
+**Decisions:**
+- Public search does not require authentication.
+- Donors must explicitly enable search visibility.
+- Private contact information and internal account identifiers are not returned.
+
+**Issues / follow-up:**
+- Runtime-test donor visibility changes.
+- Obtain Bangladesh district/upazila reference data.
+- Standardize location values across registration, profiles, and donor search.
+- Review database indexes and add automated tests.
+
+**Commit:** Pending.
+
+## 2026-12-21 — Backend audit, fixes and completion
+
+**Phase/module:** Phases 1–8
+
+**Goal:** Check completed claims against the code and requirements, fix gaps, finish the backend.
+
+**Audit findings (confirmed by running the original code):**
+- Sign-up from the frontend origin failed with `INVALID_ORIGIN` (no trusted origins).
+- Any string was accepted as blood group, district and upazila.
+- `/api/auth/update-user` bypassed profile validation.
+- A donor could accept their own request.
+- No delete endpoint; listing required login, so there was no public pending list.
+
+**Audit findings (from reading code against requirements):**
+- Statuses were `accepted/completed/cancelled` and request fields differed from the spec; requester name/email, donation time and donor name/email were not stored.
+- Volunteer and admin status updates were missing (admin one commented out).
+- No "my requests" listing; any signed-in user could list every request.
+- No avatar anywhere; `/users/me` omitted search visibility.
+- Donor search ignored eligibility.
+- No indexes, README, `.gitignore` in the archive, or tests.
+
+**Implementation:**
+- Fixed all of the above.
+- Added location data and endpoints, Stripe funding, dashboard statistics and chart, Gemini chatbot, rate limits, indexes, a migration script, README and tests.
+- Moved lifecycle logic into a service with one transaction helper.
+- Removed `/api/auth-check` and `/api/admin-check` debug routes.
+- Upgraded to Mongoose 9.13 / MongoDB driver 7.9 (advisories).
+
+**Verification:**
+- Typecheck and build passed; 27/27 end-to-end tests passed on a local MongoDB 8.0 replica set, including concurrent accepts.
+- Migration tested on data created by the original server (dry run, apply, re-run).
+- `npm audit`: 0 vulnerabilities.
+- Not verified: MongoDB Atlas, real Stripe, real Gemini, deployment.
+
+**Decisions:** See `ARCHITECTURE.md` §12.
+
+**Commit:** Pending (the archive had no Git history, so earlier commit claims were not checked).
