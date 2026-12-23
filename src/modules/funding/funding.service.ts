@@ -19,10 +19,11 @@ export function getStripe(): Stripe {
     return client;
 }
 
-export async function getTotalFunding(): Promise<number> {
+/** Total in major units. Pass a user ID to total only that person's contributions. */
+export async function getTotalFunding(userId?: string): Promise<number> {
     const [row] = await fundings()
         .aggregate<{ total: number }>([
-            { $match: { currency: env.FUNDING_CURRENCY } },
+            { $match: { currency: env.FUNDING_CURRENCY, ...(userId && { userId }) } },
             { $group: { _id: null, total: { $sum: "$amountMinor" } } },
         ])
         .toArray();

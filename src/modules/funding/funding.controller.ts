@@ -116,21 +116,27 @@ const listQuerySchema = z.object(paginationShape);
 export const listFundings: RequestHandler = async (req, res) => {
     const { page, limit } = parse(listQuerySchema, req.query, "Invalid pagination.");
 
+    // Admins and volunteers see every contribution. Everyone else sees only their own.
+    const user = getCurrentUser(res);
+    const everything = user.role === "admin" || user.role === "volunteer";
+    const filter = everything ? {} : { userId: user.id };
+
     const [records, total, totalAmount] = await Promise.all([
         fundings()
-            .find()
+            .find(filter)
             .sort({ fundedAt: -1, _id: -1 })
             .skip((page - 1) * limit)
             .limit(limit)
             .toArray(),
-        fundings().countDocuments(),
-        getTotalFunding(),
+        fundings().countDocuments(filter),
+        getTotalFunding(everything ? undefined : user.id),
     ]);
 
     res.json({
         success: true,
         message: "Funding records retrieved successfully.",
         pagination: paginate(page, limit, total),
+        scope: everything ? "all" : "own",
         totalAmount,
         currency: env.FUNDING_CURRENCY,
         fundings: records.map((record) => ({
