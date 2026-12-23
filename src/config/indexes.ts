@@ -4,7 +4,7 @@ import { getMongoDatabase } from "./database";
 
 const indexes: Record<string, IndexDescription[]> = {
     user: [
-        { key: { email: 1 }, unique: true },
+        { key: { email: 1 }, unique: true, name: "user_email_uidx" },
         {
             key: {
                 bloodGroup: 1,
