@@ -7,7 +7,7 @@ import { call, register, startTestServer } from "./helpers";
 type Account = Awaited<ReturnType<typeof register>>;
 
 let app: Awaited<ReturnType<typeof startTestServer>>;
-let donor: Account, other: Account, admin: Account;
+let donor: Account, other: Account, admin: Account, helper: Account;
 let stripe: any;
 const sessions = new Map<string, any>();
 const realFetch = globalThis.fetch;
@@ -19,6 +19,10 @@ before(async () => {
     donor = await register("payer");
     other = await register("stranger");
     admin = await register("boss");
+    helper = await register("helper");
+    await app.db
+        .collection("user")
+        .updateOne({ _id: new ObjectId(helper.id) }, { $set: { role: "volunteer" } });
     await app.db
         .collection("user")
         .updateOne({ _id: new ObjectId(admin.id) }, { $set: { role: "admin" } });
@@ -122,9 +126,24 @@ describe("funding", () => {
         });
         assert.equal(foreign.status, 404);
 
-        const list = await call("GET", "/api/fundings", { token: other.token });
-        assert.equal(list.body.totalAmount, 500);
-        assert.equal(list.body.fundings[0].contributorName, "payer");
+        // The payer sees their own contribution and total.
+        const own = await call("GET", "/api/fundings", { token: donor.token });
+        assert.equal(own.body.scope, "own");
+        assert.equal(own.body.totalAmount, 500);
+        assert.equal(own.body.fundings[0].contributorName, "payer");
+
+        // Another donor sees nothing of it.
+        const stranger = await call("GET", "/api/fundings", { token: other.token });
+        assert.equal(stranger.body.totalAmount, 0);
+        assert.equal(stranger.body.fundings.length, 0);
+
+        // Admins and volunteers see everything.
+        for (const staff of [admin, helper]) {
+            const all = await call("GET", "/api/fundings", { token: staff.token });
+            assert.equal(all.body.scope, "all");
+            assert.equal(all.body.totalAmount, 500);
+            assert.equal(all.body.fundings.length, 1);
+        }
         assert.equal((await call("GET", "/api/fundings")).status, 401);
     });
 });
@@ -138,7 +157,7 @@ describe("dashboard", () => {
             { donationStatus: "done", createdAt: new Date() },
         ]);
         const { body } = await call("GET", "/api/dashboard/stats", { token: admin.token });
-        assert.equal(body.stats.totalUsers, 3);
+        assert.equal(body.stats.totalUsers, 4);
         assert.equal(body.stats.totalDonors, 2);
         assert.equal(body.stats.totalDonationRequests, 2);
         assert.equal(body.stats.requestsByStatus.done, 1);
@@ -188,8 +207,8 @@ describe("chatbot", () => {
             return calls < 3
                 ? new Response("{}", { status: 503 })
                 : new Response(
-                    JSON.stringify({ candidates: [{ content: { parts: [{ text: "Recovered." }] } }] }),
-                );
+                      JSON.stringify({ candidates: [{ content: { parts: [{ text: "Recovered." }] } }] }),
+                  );
         };
 
         const res = await ask({ message: "Hi" });

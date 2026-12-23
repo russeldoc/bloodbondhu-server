@@ -215,6 +215,20 @@ describe("profiles, admin and donor search", () => {
         assert.equal((await call("GET", "/api/users/search")).status, 400);
     });
 
+    it("includes opted-in volunteers in donor search", async () => {
+        const patch = await call("PATCH", "/api/users/me", {
+            token: volunteer.token,
+            body: { donorSearchVisible: true },
+        });
+        assert.equal(patch.status, 200);
+        await setUser(volunteer, { bloodGroup: "A+", district: "Dhaka", upazila: "Savar" });
+
+        const url = "/api/users/search?bloodGroup=A%2B&district=Dhaka&upazila=Savar";
+        const names = (await call("GET", url)).body.donors.map((d: any) => d.name);
+        assert.ok(names.includes("volunteer"));
+        await setUser(volunteer, { donorSearchVisible: false });
+    });
+
     it("serves location reference data", async () => {
         const districts = await call("GET", "/api/locations/districts");
         assert.equal(districts.body.districts.length, 64);
@@ -249,7 +263,8 @@ describe("donation requests", () => {
         const post = (account: Account) =>
             call("POST", "/api/donation-requests", { token: account.token, body: requestBody });
 
-        assert.equal((await post(volunteer)).status, 403);
+        assert.equal((await post(volunteer)).status, 201);
+        assert.equal((await post(admin)).status, 201);
         await setUser(other, { canCreateDonationRequests: false });
         assert.equal((await post(other)).status, 403);
         await setUser(other, { canCreateDonationRequests: true });
@@ -328,6 +343,34 @@ describe("donation requests", () => {
         assert.equal((await call("GET", "/api/users/bad/donations", { token: admin.token })).status, 400);
         const missing = `/api/users/${new ObjectId()}/donations`;
         assert.equal((await call("GET", missing, { token: admin.token })).status, 404);
+    });
+
+    it("lets volunteers and admins request and donate like anyone else", async () => {
+        const id = await newRequest(volunteer);
+        const path = `/api/donation-requests/${id}`;
+
+        // They manage their own requests, but not other people's.
+        assert.equal((await call("PATCH", path, { token: volunteer.token, body: { hospitalName: "Mine" } })).status, 200);
+        assert.equal((await call("PATCH", path, { token: other.token, body: { hospitalName: "Nope" } })).status, 403);
+        const others = await newRequest(owner);
+        const edit = await call("PATCH", `/api/donation-requests/${others}`, {
+            token: volunteer.token,
+            body: { hospitalName: "Nope" },
+        });
+        assert.equal(edit.status, 403);
+        assert.equal((await call("DELETE", `/api/donation-requests/${others}`, { token: volunteer.token })).status, 403);
+
+        // They can accept and complete a donation, which creates a record.
+        for (const giver of [admin, volunteer]) {
+            const request = await newRequest(owner);
+            assert.equal((await accept(request, giver)).status, 200);
+            assert.equal((await setStatus(request, owner, "done")).status, 200);
+            const mine = await call("GET", "/api/users/me/donations", { token: giver.token });
+            assert.ok(mine.body.summary.totalDonations >= 1);
+        }
+        assert.equal((await accept(id, volunteer)).status, 403); // still not your own request
+        assert.equal((await call("DELETE", path, { token: volunteer.token })).status, 200);
+        await resetDonors();
     });
 
     it("lets volunteers change status only", async () => {

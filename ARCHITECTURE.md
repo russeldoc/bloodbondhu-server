@@ -69,15 +69,16 @@ Indexes are created at startup (`config/indexes.ts`).
 | Read own profile (also when blocked) | No | Yes | Yes | Yes |
 | Update own profile | No | Yes | Yes | Yes |
 | Request details | No | Yes | Yes | Yes |
-| Create request | No | Yes | No | Yes |
-| Edit / delete request | No | Own | No | Any |
+| Create request | No | Yes | Yes | Yes |
+| Edit / delete request | No | Own | Own | Any |
 | List all requests | No | No | Yes | Yes |
-| Accept request | No | Not own | No | No |
+| Accept request | No | Not own | Not own | Not own |
 | Change status | No | Own or assigned | Any | Any |
 | User management | No | No | No | Yes |
 | Own donation records | No | Yes | Yes | Yes |
 | Anyone's donation records | No | No | No | Yes |
-| Funding list and payment | No | Yes | Yes | Yes |
+| Give funds | No | Yes | Yes | Yes |
+| Funding list and total | No | Own only | All | All |
 | Dashboard statistics and chart | No | No | Yes | Yes |
 
 Blocked users get 403 on every protected route except `GET /users/me`. Role and status are read from the database on every request, never from the token.
@@ -117,7 +118,7 @@ Send `Authorization: Bearer <token>` to the routes below. `/auth/update-user` is
 |---|---|---|---|
 | GET | `/users/me` | Signed in | `user` |
 | PATCH | `/users/me` | Active | `name, avatar, bloodGroup, district, upazila, donorSearchVisible` |
-| GET | `/users/search` | Public | `bloodGroup, district, upazila` all required (encode `+` as `%2B`); `donors[]` with name, blood group, district, upazila |
+| GET | `/users/search` | Public | Opted-in users of any role. `bloodGroup, district, upazila` all required (encode `+` as `%2B`); `donors[]` with name, blood group, district, upazila |
 | GET | `/users/me/donations` | Active | Own donation history: `summary { totalDonations, lastDonationAt, nextEligibleAt, eligibleNow }`, `donations[]`, `pagination` |
 | GET | `/users/:id/donations` | Admin only | Same shape for any user; volunteers get 403 |
 | GET | `/users` | Admin | `role, status`; `users[]` |
@@ -134,11 +135,11 @@ Send `Authorization: Bearer <token>` to the routes below. `/auth/update-user` is
 | GET | `/donation-requests/public` | Public | Pending only, limited fields |
 | GET | `/donation-requests/my` | Active | Own requests; `status` filter; `limit=3` for dashboard home |
 | GET | `/donation-requests` | Admin, volunteer | All, with `status, bloodGroup, district, upazila` |
-| POST | `/donation-requests` | Donor, admin | `recipientName, recipientDistrict, recipientUpazila, hospitalName, fullAddress, bloodGroup, donationDate (YYYY-MM-DD), donationTime (HH:mm), requestMessage, units?, contactNumber?` |
+| POST | `/donation-requests` | Active (any role) | `recipientName, recipientDistrict, recipientUpazila, hospitalName, fullAddress, bloodGroup, donationDate (YYYY-MM-DD), donationTime (HH:mm), requestMessage, units?, contactNumber?` |
 | GET | `/donation-requests/:id` | Active | Donor details hidden from unrelated donors |
-| PATCH | `/donation-requests/:id` | Owner donor, admin | Any of the create fields |
-| DELETE | `/donation-requests/:id` | Owner donor, admin | |
-| PATCH | `/donation-requests/:id/accept` | Donor | Atomic |
+| PATCH | `/donation-requests/:id` | Owner, admin | Any of the create fields |
+| DELETE | `/donation-requests/:id` | Owner, admin | |
+| PATCH | `/donation-requests/:id/accept` | Active (any role, not own request) | Atomic |
 | PATCH | `/donation-requests/:id/status` | See §5 | `{ status: "done" \| "canceled" }` |
 
 `/:id/complete` and `/:id/cancel` remain as shortcuts for the status route.
@@ -150,7 +151,7 @@ Send `Authorization: Bearer <token>` to the routes below. `/auth/update-user` is
 | POST | `/payments/checkout-session` | Active | `{ amount }` in taka, 100–500000; returns `checkout { sessionId, url }` |
 | GET | `/payments/checkout-session/:sessionId` | Payer | Verifies with Stripe; `payment.paid` |
 | POST | `/payments/webhook` | Stripe signature | |
-| GET | `/fundings` | Active | `fundings[]`, `totalAmount`, `currency` |
+| GET | `/fundings` | Active | Admin/volunteer: all. Others: only their own. `scope` is `all` or `own`; `fundings[]`, `totalAmount`, `currency` |
 | GET | `/dashboard/stats` | Admin, volunteer | `stats` |
 | GET | `/dashboard/request-chart` | Admin, volunteer | `period=daily\|weekly\|monthly` |
 | POST | `/chatbot` | Public, 10/min | `{ message, history?: [{ role, text }] }` → `reply`, `disclaimer` |
@@ -197,10 +198,13 @@ See `.env.example`. Client will need only `NEXT_PUBLIC_API_BASE_URL` and similar
 | 2026-12-20 | Donor search visibility is opt-in; no contact details returned | Privacy |
 | 2026-12-21 | Spec field names and statuses (`inprogress`, `done`, `canceled`) | Code did not match requirements |
 | 2026-12-21 | Request owner may mark done/canceled, as well as assigned donor | PROJECT_MASTER §2.3 outranks the earlier §6 design |
-| 2026-12-21 | Volunteers cannot create, edit or delete | "Status only" in PROJECT_MASTER §2.6 |
+| 2026-12-21 | Volunteers cannot create, edit or delete | "Status only" in PROJECT_MASTER §2.6 (**superseded 2026-12-23**) |
 | 2026-12-21 | Keep `/donation-requests` path (not `/donations`) | Already implemented |
 | 2026-12-21 | Native driver instead of Mongoose models | Matches existing code; Better Auth shares the collections |
 | 2026-12-21 | All three search filters required | Matches the search form; avoids listing everyone |
 | 2026-12-21 | Mongoose 9 / driver 7.9 | Clears critical driver advisories |
 | 2026-12-23 | Donation records are stored as separate documents, only for donations completed on BloodBondhu | History must survive request deletion; self-reported donations are unverifiable |
 | 2026-12-23 | Chatbot retries Gemini 503 up to 3 times | Gemini overload is usually brief |
+| 2026-12-23 | All roles can request and donate; volunteers manage their own requests and still change any request's status | Owner instruction. Departs from PROJECT_MASTER §2.6 |
+| 2026-12-23 | Donor search includes opted-in admins and volunteers | They can donate too |
+| 2026-12-23 | Donors see only their own funding; admins and volunteers see all | Owner instruction (privacy) |

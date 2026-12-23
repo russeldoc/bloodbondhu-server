@@ -238,3 +238,15 @@ below using the template above.
 **Verification:** typecheck; 30/30 tests on a local replica set (records survive deletion, no duplicates, role restrictions).
 
 **Decisions:** See `ARCHITECTURE.md` §12. **Commit:** pending.
+
+
+## 2026-12-23 — Role changes and funding visibility
+
+**Changes (owner instruction):**
+- Every role can create requests, accept requests (not their own) and complete donations. Volunteers can edit/delete only their own requests.
+- Donor search no longer filters by role; opted-in volunteers and admins appear. Any role can set search visibility.
+- `GET /fundings` returns everything to admins/volunteers and only the caller's own contributions and total to others.
+
+**Verification:** typecheck; 32/32 tests (new: volunteer/admin requesting and donating, search inclusion, funding scopes).
+
+**Note:** This departs from PROJECT_MASTER §2.6, which limits volunteers to status updates. Mention it in the README if the brief is used for marking.
