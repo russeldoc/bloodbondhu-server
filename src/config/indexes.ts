@@ -21,6 +21,10 @@ const indexes: Record<string, IndexDescription[]> = {
         { key: { donationStatus: 1, createdAt: -1 } },
         { key: { createdAt: -1 } },
     ],
+    donationRecord: [
+        { key: { requestId: 1 }, unique: true },
+        { key: { donorId: 1, donatedAt: -1 } },
+    ],
     funding: [
         { key: { stripeSessionId: 1 }, unique: true },
         { key: { fundedAt: -1 } },

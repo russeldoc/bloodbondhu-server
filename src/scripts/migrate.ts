@@ -7,6 +7,8 @@ import mongoose from "mongoose";
 import { ObjectId } from "mongodb";
 
 import { connectDatabase, getMongoDatabase } from "../config/database";
+import { donationRecords } from "../modules/donation-records/donation-records.model";
+import { recordDonation } from "../modules/donation-records/donation-records.service";
 import { resolveLocation } from "../modules/locations/locations.data";
 import { TIME_ZONE } from "../utils/constants";
 import { todayInDhaka } from "../utils/dates";
@@ -99,10 +101,29 @@ async function migrateRequests() {
     console.log(`${count} donation request(s) ${apply ? "migrated" : "to migrate"}.`);
 }
 
+/** Creates records for donations completed before records existed. */
+async function backfillDonationRecords() {
+    const requests = getMongoDatabase().collection("donationRequest");
+    let count = 0;
+
+    for await (const request of requests.find({ donationStatus: "done", donorId: { $ne: null } })) {
+        const exists = await donationRecords().findOne({ requestId: request._id.toString() });
+        if (exists) continue;
+
+        count += 1;
+        if (apply) {
+            await recordDonation(request as never, request.completedAt ?? request.updatedAt ?? new Date());
+        }
+    }
+
+    console.log(`${count} donation record(s) ${apply ? "created" : "to create"}.`);
+}
+
 async function main() {
     await connectDatabase();
     await migrateUsers();
     await migrateRequests();
+    await backfillDonationRecords();
     if (!apply) console.log("Dry run only. Nothing was changed.");
     await mongoose.disconnect();
 }

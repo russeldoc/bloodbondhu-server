@@ -4,6 +4,7 @@ import { getMongoDatabase, runInTransaction } from "../../config/database";
 import type { CurrentUser } from "../../middlewares/authorization";
 import { ApiError } from "../../utils/ApiError";
 import { addCalendarMonths, DONATION_COOLDOWN_MONTHS } from "../../utils/dates";
+import { recordDonation } from "../donation-records/donation-records.service";
 import { donationRequests, type DonationRequest } from "./donation-requests.model";
 
 const users = () => getMongoDatabase().collection("user");
@@ -152,6 +153,10 @@ export function changeStatus(
 
         if (from === "inprogress") {
             await releaseDonor(request, session, status === "done");
+
+            if (status === "done") {
+                await recordDonation(request as DonationRequest & { _id: ObjectId }, now, session);
+            }
         }
 
         return findRequest(requestId, session);
