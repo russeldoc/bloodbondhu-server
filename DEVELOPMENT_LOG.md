@@ -255,3 +255,8 @@ below using the template above.
 ## 2026-12-23 — Blood group rule for accepting
 
 Accepting a request now requires the donor's blood group to equal the request's (any role). Requesting any group is unchanged. Test added; the earlier "compatibility not checked" limitation was removed from ARCHITECTURE.md.
+
+
+## 2026-12-23 — Vercel entry
+
+`src/app.ts` now also default-exports an app that initializes the database, indexes and auth on first request (retrying after a failure with a 503), so Vercel can detect and run it. `server.ts` is unchanged for local use. Verified locally: health, JWKS, 401 and database-down paths; 33/33 tests. Not verified on Vercel itself.

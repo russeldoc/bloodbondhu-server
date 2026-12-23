@@ -29,6 +29,28 @@ Tests use the database `bloodbondhu_test` and **drop it** on each run. They expe
 
 For local Stripe webhooks: `stripe listen --forward-to localhost:5000/api/payments/webhook`, then put the printed `whsec_` value in `.env`.
 
+## Deploying to Vercel
+
+`src/app.ts` exports an app that connects to MongoDB on its first request, which is the entry Vercel detects. `npm run dev` and `npm start` still use `src/server.ts`.
+
+Set these in the Vercel project (Settings, Environment Variables), then redeploy. Changes only apply to new deployments.
+
+| Variable | Value |
+|---|---|
+| `NODE_ENV` | `production` |
+| `MONGODB_URI`, `MONGODB_DB_NAME` | Your Atlas connection string and database name. Atlas must allow connections from anywhere (Network Access). |
+| `BETTER_AUTH_SECRET` | 32+ random characters. Keep it the same as the secret used when the database was created. |
+| `BETTER_AUTH_URL` | This API's own public address, for example `https://bloodbondhu-server.vercel.app` |
+| `CLIENT_ORIGIN` | The frontend's address, with no trailing slash |
+| `TRUST_PROXY` | `1` |
+| `COOKIE_CROSS_SITE` | `false` (the frontend proxies `/api`) |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `FUNDING_CURRENCY` | Stripe test keys and `bdt` |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | Gemini key and model name |
+
+Stripe webhook address: `<API address>/api/payments/webhook`, events `checkout.session.completed` and `checkout.session.async_payment_succeeded`.
+
+Check after deploying: `/api/health` answers, and `/api/auth/jwks` returns keys. If either returns a Vercel login page, turn off Deployment Protection for the production domain.
+
 ## First admin
 
 Register normally, then in MongoDB:

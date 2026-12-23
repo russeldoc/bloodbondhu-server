@@ -7,6 +7,8 @@ import { toNodeHandler } from "better-auth/node";
 
 import { env } from "./config/env";
 import { createAuth } from "./config/auth";
+import { connectDatabase } from "./config/database";
+import { ensureIndexes } from "./config/indexes";
 import apiRouter from "./routes";
 import { handleStripeWebhook } from "./modules/funding/funding.controller";
 import { notFoundHandler } from "./middlewares/notFound";
@@ -58,3 +60,37 @@ export function createApp(auth: ReturnType<typeof createAuth>) {
 
   return app;
 }
+
+/**
+ * Entry point for serverless hosting such as Vercel. The database connects on
+ * the first request each instance receives. `npm run dev` and `npm start` use
+ * server.ts instead.
+ */
+let ready: Promise<express.Express> | undefined;
+
+async function initialize() {
+  await connectDatabase();
+  await ensureIndexes();
+  return createApp(createAuth());
+}
+
+const serverless = express();
+
+serverless.use((req, res, next) => {
+  ready ??= initialize();
+
+  ready
+    .then((app) => app(req, res, next))
+    .catch((error: unknown) => {
+      ready = undefined; // try again on the next request
+      console.error("Failed to initialize BloodBondhu API:", error);
+      if (!res.headersSent) {
+        res.status(503).json({
+          success: false,
+          message: "The service is starting up. Please try again.",
+        });
+      }
+    });
+});
+
+export default serverless;
