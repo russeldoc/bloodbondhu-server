@@ -69,6 +69,18 @@ export function acceptRequest(requestId: ObjectId, donor: CurrentUser) {
             throw new ApiError(404, "Donor account not found.");
         }
 
+        // A donor can only give blood of their own group (a recipient may need any group).
+        if (!account.bloodGroup) {
+            throw new ApiError(403, "Add your blood group to your profile before donating.");
+        }
+
+        if (account.bloodGroup !== request.bloodGroup) {
+            throw new ApiError(
+                403,
+                `This request needs blood group ${request.bloodGroup}. Your blood group is ${account.bloodGroup}.`,
+            );
+        }
+
         if (account.activeDonationRequestId != null) {
             throw new ApiError(409, "You already have an active accepted donation request.");
         }
