@@ -293,6 +293,43 @@ describe("donation requests", () => {
         await resetDonors();
     });
 
+    it("keeps a donation record that survives deleting the request", async () => {
+        const records = async (account: Account) =>
+            (await call("GET", "/api/users/me/donations", { token: account.token })).body;
+        const before = (await records(donor)).summary.totalDonations;
+
+        const id = await newRequest();
+        await accept(id, donor);
+        assert.equal((await setStatus(id, owner, "done")).status, 200);
+        // Completing again must not create a second record.
+        await setStatus(id, owner, "done");
+
+        const after = await records(donor);
+        assert.equal(after.summary.totalDonations, before + 1);
+        assert.equal(after.summary.eligibleNow, false);
+        assert.ok(after.summary.nextEligibleAt > after.summary.lastDonationAt);
+        assert.equal(after.donations[0].recipientName, "Rahim Uddin");
+        assert.equal(after.donations[0].requestId, id);
+        assert.equal("donorId" in after.donations[0], false);
+
+        await call("DELETE", `/api/donation-requests/${id}`, { token: owner.token });
+        assert.equal((await records(donor)).summary.totalDonations, before + 1);
+        assert.equal((await records(other)).summary.totalDonations, 0);
+        await resetDonors();
+    });
+
+    it("limits other people's donation records to admins", async () => {
+        const path = `/api/users/${donor.id}/donations`;
+
+        assert.equal((await call("GET", path, { token: admin.token })).status, 200);
+        assert.equal((await call("GET", path, { token: volunteer.token })).status, 403);
+        assert.equal((await call("GET", path, { token: other.token })).status, 403);
+        assert.equal((await call("GET", path)).status, 401);
+        assert.equal((await call("GET", "/api/users/bad/donations", { token: admin.token })).status, 400);
+        const missing = `/api/users/${new ObjectId()}/donations`;
+        assert.equal((await call("GET", missing, { token: admin.token })).status, 404);
+    });
+
     it("lets volunteers change status only", async () => {
         const id = await newRequest();
         const path = `/api/donation-requests/${id}`;
