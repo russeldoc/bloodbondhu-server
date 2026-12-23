@@ -7,3 +7,4 @@ dist/
 admin-cookies.txt
 scripts/
 !src/scripts/
+cookies*.txt
