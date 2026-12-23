@@ -48,10 +48,6 @@ export const updateMyProfile: RequestHandler = async (req, res) => {
         "Invalid profile update data.",
     );
 
-    if (fields.donorSearchVisible !== undefined && currentUser.role !== "donor") {
-        throw new ApiError(403, "Only donors can change donor search visibility.");
-    }
-
     if (fields.district !== undefined || fields.upazila !== undefined) {
         const location = resolveLocation(
             fields.district ?? currentUser.district ?? "",
@@ -161,7 +157,7 @@ export const searchDonors: RequestHandler = async (req, res) => {
     }
 
     const filter = {
-        role: "donor",
+        // Every role can donate, so anyone who opted in can be found.
         status: "active",
         donorSearchVisible: true,
         bloodGroup,

@@ -26,7 +26,7 @@ router.post("/", ...active, createDonationRequest);
 router.get("/:id", ...active, getDonationRequestById);
 router.patch("/:id", ...active, updateDonationRequest);
 router.delete("/:id", ...active, removeDonationRequest);
-router.patch("/:id/accept", ...active, requireRoles("donor"), acceptDonationRequest);
+router.patch("/:id/accept", ...active, acceptDonationRequest);
 router.patch("/:id/status", ...active, updateDonationStatus);
 router.patch("/:id/complete", ...active, setStatus("done"));
 router.patch("/:id/cancel", ...active, setStatus("canceled"));

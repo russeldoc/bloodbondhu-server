@@ -144,10 +144,6 @@ export const getDonationRequestById: RequestHandler = async (req, res) => {
 export const createDonationRequest: RequestHandler = async (req, res) => {
     const user = getCurrentUser(res);
 
-    if (user.role === "volunteer") {
-        throw new ApiError(403, "Volunteers can only view requests and update their status.");
-    }
-
     if (!user.canCreateDonationRequests) {
         throw new ApiError(
             403,

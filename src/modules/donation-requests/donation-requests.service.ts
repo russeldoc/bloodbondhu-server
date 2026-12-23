@@ -19,9 +19,9 @@ async function findRequest(requestId: ObjectId, session?: ClientSession) {
     return request;
 }
 
-/** Donors manage their own requests and admins manage all. Volunteers cannot. */
+/** Anyone manages their own requests (any role); admins manage all. */
 export function canManage(request: DonationRequest, user: CurrentUser): boolean {
-    return user.role === "admin" || (user.role === "donor" && request.createdBy === user.id);
+    return user.role === "admin" || request.createdBy === user.id;
 }
 
 /** Frees the donor's one-at-a-time reservation, if they still hold it. */
