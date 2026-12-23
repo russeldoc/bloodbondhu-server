@@ -94,7 +94,7 @@ pending ──accept (donor)──> inprogress ──> done
 - `done` and `canceled` are final (they can still be edited or deleted by the owner or an admin).
 - Only acceptance can produce `inprogress`, so donor details always exist there.
 - Accept, status change and delete run in transactions.
-- A donor holds one in-progress request at a time and waits three calendar months after a completed donation. (Project rules, not assignment rules.)
+- A donor can only accept requests for their own blood group, and holds one in-progress request at a time and waits three calendar months after a completed donation. (Project rules, not assignment rules.)
 - Blood group cannot be edited after a request leaves `pending`.
 
 ## 7. API contract
@@ -188,7 +188,7 @@ See `.env.example`. Client will need only `NEXT_PUBLIC_API_BASE_URL` and similar
 - No email verification (not required), so accounts and search listings are unverified.
 - Refunds and disputes do not adjust funding totals.
 - The chatbot history is supplied by the client; the server keeps none.
-- Blood-type compatibility is not checked when a donor accepts.
+- Acceptance requires the donor's blood group to match the request exactly; compatible groups (for example O- giving to A+) are not allowed.
 
 ## 12. Decision log
 
@@ -208,3 +208,4 @@ See `.env.example`. Client will need only `NEXT_PUBLIC_API_BASE_URL` and similar
 | 2026-12-23 | All roles can request and donate; volunteers manage their own requests and still change any request's status | Owner instruction. Departs from PROJECT_MASTER §2.6 |
 | 2026-12-23 | Donor search includes opted-in admins and volunteers | They can donate too |
 | 2026-12-23 | Donors see only their own funding; admins and volunteers see all | Owner instruction (privacy) |
+| 2026-12-23 | Donors accept only requests that match their own blood group exactly | Owner instruction |

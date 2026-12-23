@@ -403,6 +403,28 @@ describe("donation requests", () => {
         }
     });
 
+    it("only lets a donor accept requests for their own blood group", async () => {
+        const create = await call("POST", "/api/donation-requests", {
+            token: owner.token,
+            body: { ...requestBody, bloodGroup: "B-" },
+        });
+        const id = create.body.donationRequest.id;
+
+        // Anyone may ask for any group, but donor is A+.
+        const refused = await accept(id, donor);
+        assert.equal(refused.status, 403);
+        assert.match(refused.body.message, /B-/);
+        assert.equal((await getUser(donor)).activeDonationRequestId, undefined);
+
+        const still = await call("GET", `/api/donation-requests/${id}`, { token: owner.token });
+        assert.equal(still.body.donationRequest.donationStatus, "pending");
+
+        await setUser(donor, { bloodGroup: "B-" });
+        assert.equal((await accept(id, donor)).status, 200);
+        await setUser(donor, { bloodGroup: "A+" });
+        await resetDonors();
+    });
+
     it("stops one donor holding two requests at once", async () => {
         const ids = [await newRequest(), await newRequest()];
         const results = await Promise.all(ids.map((id) => accept(id, donor)));

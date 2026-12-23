@@ -250,3 +250,8 @@ below using the template above.
 **Verification:** typecheck; 32/32 tests (new: volunteer/admin requesting and donating, search inclusion, funding scopes).
 
 **Note:** This departs from PROJECT_MASTER §2.6, which limits volunteers to status updates. Mention it in the README if the brief is used for marking.
+
+
+## 2026-12-23 — Blood group rule for accepting
+
+Accepting a request now requires the donor's blood group to equal the request's (any role). Requesting any group is unchanged. Test added; the earlier "compatibility not checked" limitation was removed from ARCHITECTURE.md.
