@@ -1,9 +1,9 @@
 
-import { env } from "./config/env";
-import { connectDatabase } from "./config/database";
-import { createAuth } from "./config/auth";
-import { createApp } from "./app";
-import { ensureIndexes } from "./config/indexes";
+import { env } from "./config/env.js";
+import { connectDatabase } from "./config/database.js";
+import { createAuth } from "./config/auth.js";
+import { createApp } from "./app.js";
+import { ensureIndexes } from "./config/indexes.js";
 import mongoose from "mongoose";
 
 async function startServer(): Promise<void> {

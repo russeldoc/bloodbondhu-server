@@ -5,14 +5,14 @@ import helmet from "helmet";
 import morgan from "morgan";
 import { toNodeHandler } from "better-auth/node";
 
-import { env } from "./config/env";
-import { createAuth } from "./config/auth";
-import { connectDatabase } from "./config/database";
-import { ensureIndexes } from "./config/indexes";
-import apiRouter from "./routes";
-import { handleStripeWebhook } from "./modules/funding/funding.controller";
-import { notFoundHandler } from "./middlewares/notFound";
-import { errorHandler } from "./middlewares/errorHandler";
+import { env } from "./config/env.js";
+import { createAuth } from "./config/auth.js";
+import { connectDatabase } from "./config/database.js";
+import { ensureIndexes } from "./config/indexes.js";
+import apiRouter from "./routes/index.js";
+import { handleStripeWebhook } from "./modules/funding/funding.controller.js";
+import { notFoundHandler } from "./middlewares/notFound.js";
+import { errorHandler } from "./middlewares/errorHandler.js";
 
 export function createApp(auth: ReturnType<typeof createAuth>) {
   const app = express();

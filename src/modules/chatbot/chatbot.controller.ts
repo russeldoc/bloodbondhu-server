@@ -1,8 +1,8 @@
 import type { RequestHandler } from "express";
 import { z } from "zod";
 
-import { parse } from "../../utils/request";
-import { askGemini, DISCLAIMER } from "./chatbot.service";
+import { parse } from "../../utils/request.js";
+import { askGemini, DISCLAIMER } from "./chatbot.service.js";
 
 const chatSchema = z
     .object({

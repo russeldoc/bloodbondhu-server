@@ -1,7 +1,7 @@
 import type { ClientSession } from "mongodb";
 
-import type { DonationRequest } from "../donation-requests/donation-requests.model";
-import { donationRecords } from "./donation-records.model";
+import type { DonationRequest } from "../donation-requests/donation-requests.model.js";
+import { donationRecords } from "./donation-records.model.js";
 
 /** Saves the record for a completed donation. Safe to call more than once. */
 export async function recordDonation(

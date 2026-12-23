@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import type { ClientSession } from "mongodb";
-import { env } from "./env";
+import { env } from "./env.js";
 
 export async function connectDatabase(): Promise<void> {
   mongoose.set("strictQuery", true);

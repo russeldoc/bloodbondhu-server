@@ -1,9 +1,9 @@
 import type { RequestHandler } from "express";
 import { ObjectId } from "mongodb";
 
-import { getMongoDatabase } from "../config/database";
-import { USER_ROLES, type UserRole, type UserStatus } from "../utils/constants";
-import { ApiError } from "../utils/ApiError";
+import { getMongoDatabase } from "../config/database.js";
+import { USER_ROLES, type UserRole, type UserStatus } from "../utils/constants.js";
+import { ApiError } from "../utils/ApiError.js";
 
 export type { UserRole };
 

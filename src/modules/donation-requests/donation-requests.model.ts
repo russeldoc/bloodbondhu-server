@@ -1,7 +1,7 @@
 import type { ObjectId } from "mongodb";
 
-import { getMongoDatabase } from "../../config/database";
-import type { DonationStatus } from "../../utils/constants";
+import { getMongoDatabase } from "../../config/database.js";
+import type { DonationStatus } from "../../utils/constants.js";
 
 export interface DonationRequest {
     _id?: ObjectId;

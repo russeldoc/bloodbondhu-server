@@ -6,12 +6,12 @@
 import mongoose from "mongoose";
 import { ObjectId } from "mongodb";
 
-import { connectDatabase, getMongoDatabase } from "../config/database";
-import { donationRecords } from "../modules/donation-records/donation-records.model";
-import { recordDonation } from "../modules/donation-records/donation-records.service";
-import { resolveLocation } from "../modules/locations/locations.data";
-import { TIME_ZONE } from "../utils/constants";
-import { todayInDhaka } from "../utils/dates";
+import { connectDatabase, getMongoDatabase } from "../config/database.js";
+import { donationRecords } from "../modules/donation-records/donation-records.model.js";
+import { recordDonation } from "../modules/donation-records/donation-records.service.js";
+import { resolveLocation } from "../modules/locations/locations.data.js";
+import { TIME_ZONE } from "../utils/constants.js";
+import { todayInDhaka } from "../utils/dates.js";
 
 const apply = process.argv.includes("--apply");
 const STATUS: Record<string, string> = {

@@ -1,12 +1,12 @@
 import { Router } from "express";
 
-import chatbotRouter from "../modules/chatbot/chatbot.route";
-import dashboardRouter from "../modules/dashboard/dashboard.route";
-import donationRequestsRouter from "../modules/donation-requests/donation-requests.route";
-import { fundingsRouter, paymentsRouter } from "../modules/funding/funding.route";
-import healthRouter from "../modules/health/health.route";
-import locationsRouter from "../modules/locations/locations.route";
-import usersRouter from "../modules/users/users.route";
+import chatbotRouter from "../modules/chatbot/chatbot.route.js";
+import dashboardRouter from "../modules/dashboard/dashboard.route.js";
+import donationRequestsRouter from "../modules/donation-requests/donation-requests.route.js";
+import { fundingsRouter, paymentsRouter } from "../modules/funding/funding.route.js";
+import healthRouter from "../modules/health/health.route.js";
+import locationsRouter from "../modules/locations/locations.route.js";
+import usersRouter from "../modules/users/users.route.js";
 
 const router = Router();
 

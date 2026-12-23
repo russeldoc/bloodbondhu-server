@@ -1,12 +1,12 @@
 import type { RequestHandler } from "express";
 import { ObjectId } from "mongodb";
 
-import { getMongoDatabase } from "../../config/database";
-import { toCurrentUser } from "../../middlewares/authorization";
-import { ApiError } from "../../utils/ApiError";
-import { addCalendarMonths, DONATION_COOLDOWN_MONTHS } from "../../utils/dates";
-import { getCurrentUser, paginate, parse, parseId } from "../../utils/request";
-import { resolveLocation } from "../locations/locations.data";
+import { getMongoDatabase } from "../../config/database.js";
+import { toCurrentUser } from "../../middlewares/authorization.js";
+import { ApiError } from "../../utils/ApiError.js";
+import { addCalendarMonths, DONATION_COOLDOWN_MONTHS } from "../../utils/dates.js";
+import { getCurrentUser, paginate, parse, parseId } from "../../utils/request.js";
+import { resolveLocation } from "../locations/locations.data.js";
 import {
     donorSearchQuerySchema,
     listUsersQuerySchema,
@@ -14,7 +14,7 @@ import {
     updateUserRequestPermissionSchema,
     updateUserRoleSchema,
     updateUserStatusSchema,
-} from "./users.validation";
+} from "./users.validation.js";
 
 const users = () => getMongoDatabase().collection("user");
 

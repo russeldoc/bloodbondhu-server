@@ -1,5 +1,5 @@
 // Source: https://github.com/nuhil/bangladesh-geocode (MIT, see src/data/bd-locations.LICENSE)
-import locations from "../../data/bd-locations.json";
+import locations from "../../data/bd-locations.json" with { type: "json" };
 
 export const districts = locations;
 

@@ -1,9 +1,9 @@
 import { ObjectId } from "mongodb";
 import Stripe from "stripe";
 
-import { getMongoDatabase } from "../../config/database";
-import { env } from "../../config/env";
-import { ApiError } from "../../utils/ApiError";
+import { getMongoDatabase } from "../../config/database.js";
+import { env } from "../../config/env.js";
+import { ApiError } from "../../utils/ApiError.js";
 
 export const fundings = () => getMongoDatabase().collection("funding");
 export const transactions = () => getMongoDatabase().collection("paymentTransaction");

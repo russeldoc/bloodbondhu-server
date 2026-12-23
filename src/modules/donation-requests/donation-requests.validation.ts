@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import { BLOOD_GROUPS, DONATION_STATUSES } from "../../utils/constants";
-import { paginationShape } from "../../utils/request";
+import { BLOOD_GROUPS, DONATION_STATUSES } from "../../utils/constants.js";
+import { paginationShape } from "../../utils/request.js";
 
 const text = (min: number, max: number) => z.string().trim().min(min).max(max);
 

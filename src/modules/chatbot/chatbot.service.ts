@@ -1,5 +1,5 @@
-import { env } from "../../config/env";
-import { ApiError } from "../../utils/ApiError";
+import { env } from "../../config/env.js";
+import { ApiError } from "../../utils/ApiError.js";
 
 export const DISCLAIMER =
     "This is general information, not medical advice. Ask a healthcare professional about your own health.";

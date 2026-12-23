@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { ObjectId } from "mongodb";
 
-import { call, register, startTestServer } from "./helpers";
+import { call, register, startTestServer } from "./helpers.js";
 
 type Account = Awaited<ReturnType<typeof register>>;
 
@@ -28,7 +28,7 @@ before(async () => {
         .updateOne({ _id: new ObjectId(admin.id) }, { $set: { role: "admin" } });
 
     // Stripe's network calls are faked; signature checking is the real code.
-    stripe = (await import("../src/modules/funding/funding.service")).getStripe();
+    stripe = (await import("../src/modules/funding/funding.service.js")).getStripe();
     stripe.checkout.sessions.create = async (input: any) => {
         const id = `cs_test_${sessions.size + 1}`;
         sessions.set(id, {

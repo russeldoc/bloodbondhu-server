@@ -1,6 +1,6 @@
 import type { IndexDescription } from "mongodb";
 
-import { getMongoDatabase } from "./database";
+import { getMongoDatabase } from "./database.js";
 
 const indexes: Record<string, IndexDescription[]> = {
     user: [

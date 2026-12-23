@@ -1,6 +1,6 @@
 import type { ObjectId } from "mongodb";
 
-import { getMongoDatabase } from "../../config/database";
+import { getMongoDatabase } from "../../config/database.js";
 
 /**
  * A permanent copy of a completed donation. It is kept separately from the

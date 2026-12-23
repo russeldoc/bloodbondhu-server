@@ -25,10 +25,10 @@ Object.assign(process.env, {
 export const BASE = `http://127.0.0.1:${PORT}`;
 
 export async function startTestServer() {
-    const { connectDatabase, getMongoDatabase } = await import("../src/config/database");
-    const { ensureIndexes } = await import("../src/config/indexes");
-    const { createAuth } = await import("../src/config/auth");
-    const { createApp } = await import("../src/app");
+    const { connectDatabase, getMongoDatabase } = await import("../src/config/database.js");
+    const { ensureIndexes } = await import("../src/config/indexes.js");
+    const { createAuth } = await import("../src/config/auth.js");
+    const { createApp } = await import("../src/app.js");
     const mongoose = (await import("mongoose")).default;
 
     await connectDatabase();

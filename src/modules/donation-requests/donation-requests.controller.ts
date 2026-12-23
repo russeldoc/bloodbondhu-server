@@ -1,23 +1,23 @@
 import type { Request, RequestHandler, Response } from "express";
 
-import type { CurrentUser } from "../../middlewares/authorization";
-import { ApiError } from "../../utils/ApiError";
-import { todayInDhaka } from "../../utils/dates";
-import { getCurrentUser, paginate, parse, parseId, withId } from "../../utils/request";
-import { findDistrict, resolveLocation } from "../locations/locations.data";
-import { donationRequests, type DonationRequest } from "./donation-requests.model";
+import type { CurrentUser } from "../../middlewares/authorization.js";
+import { ApiError } from "../../utils/ApiError.js";
+import { todayInDhaka } from "../../utils/dates.js";
+import { getCurrentUser, paginate, parse, parseId, withId } from "../../utils/request.js";
+import { findDistrict, resolveLocation } from "../locations/locations.data.js";
+import { donationRequests, type DonationRequest } from "./donation-requests.model.js";
 import {
     acceptRequest,
     canManage,
     changeStatus,
     deleteRequest,
-} from "./donation-requests.service";
+} from "./donation-requests.service.js";
 import {
     createDonationRequestSchema,
     listDonationRequestsQuerySchema,
     updateDonationRequestSchema,
     updateDonationStatusSchema,
-} from "./donation-requests.validation";
+} from "./donation-requests.validation.js";
 
 const requestId = (req: Request) => parseId(req.params.id, "donation request ID");
 

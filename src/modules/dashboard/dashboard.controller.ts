@@ -1,12 +1,12 @@
 import type { RequestHandler } from "express";
 import { z } from "zod";
 
-import { getMongoDatabase } from "../../config/database";
-import { env } from "../../config/env";
-import { DONATION_STATUSES, TIME_ZONE } from "../../utils/constants";
-import { parse } from "../../utils/request";
-import { donationRequests } from "../donation-requests/donation-requests.model";
-import { getTotalFunding } from "../funding/funding.service";
+import { getMongoDatabase } from "../../config/database.js";
+import { env } from "../../config/env.js";
+import { DONATION_STATUSES, TIME_ZONE } from "../../utils/constants.js";
+import { parse } from "../../utils/request.js";
+import { donationRequests } from "../donation-requests/donation-requests.model.js";
+import { getTotalFunding } from "../funding/funding.service.js";
 
 export const getStats: RequestHandler = async (_req, res) => {
     const users = getMongoDatabase().collection("user");

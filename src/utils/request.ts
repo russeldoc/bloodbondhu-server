@@ -2,8 +2,8 @@ import type { Response } from "express";
 import { ObjectId } from "mongodb";
 import { z } from "zod";
 
-import type { CurrentUser } from "../middlewares/authorization";
-import { ApiError } from "./ApiError";
+import type { CurrentUser } from "../middlewares/authorization.js";
+import { ApiError } from "./ApiError.js";
 
 export function parse<T extends z.ZodType>(
     schema: T,

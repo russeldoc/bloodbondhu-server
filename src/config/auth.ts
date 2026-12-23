@@ -3,10 +3,10 @@ import { APIError } from "better-auth/api";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 
-import { resolveLocation } from "../modules/locations/locations.data";
-import { BLOOD_GROUPS, USER_ROLES, USER_STATUSES } from "../utils/constants";
-import { getMongoDatabase } from "./database";
-import { env } from "./env";
+import { resolveLocation } from "../modules/locations/locations.data.js";
+import { BLOOD_GROUPS, USER_ROLES, USER_STATUSES } from "../utils/constants.js";
+import { getMongoDatabase } from "./database.js";
+import { env } from "./env.js";
 
 function reject(message: string): never {
     throw new APIError("BAD_REQUEST", { message });

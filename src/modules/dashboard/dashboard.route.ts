@@ -1,8 +1,8 @@
 import { Router } from "express";
 
-import { authenticate } from "../../middlewares/auth";
-import { loadActiveUser, requireRoles } from "../../middlewares/authorization";
-import { getRequestChart, getStats } from "./dashboard.controller";
+import { authenticate } from "../../middlewares/auth.js";
+import { loadActiveUser, requireRoles } from "../../middlewares/authorization.js";
+import { getRequestChart, getStats } from "./dashboard.controller.js";
 
 const router = Router();
 

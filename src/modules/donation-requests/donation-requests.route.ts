@@ -1,7 +1,7 @@
 import { Router } from "express";
 
-import { authenticate } from "../../middlewares/auth";
-import { loadActiveUser, requireRoles } from "../../middlewares/authorization";
+import { authenticate } from "../../middlewares/auth.js";
+import { loadActiveUser, requireRoles } from "../../middlewares/authorization.js";
 import {
     acceptDonationRequest,
     createDonationRequest,
@@ -13,7 +13,7 @@ import {
     setStatus,
     updateDonationRequest,
     updateDonationStatus,
-} from "./donation-requests.controller";
+} from "./donation-requests.controller.js";
 
 const router = Router();
 const active = [authenticate, ...loadActiveUser];

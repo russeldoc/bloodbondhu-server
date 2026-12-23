@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import { BLOOD_GROUPS, USER_ROLES, USER_STATUSES } from "../../utils/constants";
-import { paginationShape } from "../../utils/request";
+import { BLOOD_GROUPS, USER_ROLES, USER_STATUSES } from "../../utils/constants.js";
+import { paginationShape } from "../../utils/request.js";
 
 const location = z.string().trim().min(1).max(100);
 

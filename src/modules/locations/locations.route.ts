@@ -1,7 +1,7 @@
 import { Router } from "express";
 
-import { ApiError } from "../../utils/ApiError";
-import { districts, findDistrict } from "./locations.data";
+import { ApiError } from "../../utils/ApiError.js";
+import { districts, findDistrict } from "./locations.data.js";
 
 const router = Router();
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { ObjectId } from "mongodb";
 
-import { call, ORIGIN, register, registration, startTestServer } from "./helpers";
+import { call, ORIGIN, register, registration, startTestServer } from "./helpers.js";
 
 type Account = Awaited<ReturnType<typeof register>>;
 

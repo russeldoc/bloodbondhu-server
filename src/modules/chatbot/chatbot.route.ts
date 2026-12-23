@@ -1,7 +1,7 @@
 import { Router } from "express";
 
-import { limitPerMinute } from "../../middlewares/rateLimit";
-import { chat } from "./chatbot.controller";
+import { limitPerMinute } from "../../middlewares/rateLimit.js";
+import { chat } from "./chatbot.controller.js";
 
 const router = Router();
 

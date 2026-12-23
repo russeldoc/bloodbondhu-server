@@ -1,6 +1,6 @@
 import type { ErrorRequestHandler } from "express";
-import { env } from "../config/env";
-import { ApiError } from "../utils/ApiError";
+import { env } from "../config/env.js";
+import { ApiError } from "../utils/ApiError.js";
 
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     const statusCode =

@@ -1,4 +1,4 @@
-import { TIME_ZONE } from "./constants";
+import { TIME_ZONE } from "./constants.js";
 
 /** Today's calendar date in Bangladesh as YYYY-MM-DD. */
 export function todayInDhaka(now = new Date()): string {

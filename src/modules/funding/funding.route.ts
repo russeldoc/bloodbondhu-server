@@ -1,13 +1,13 @@
 import { Router } from "express";
 
-import { authenticate } from "../../middlewares/auth";
-import { loadActiveUser } from "../../middlewares/authorization";
-import { limitPerMinute } from "../../middlewares/rateLimit";
+import { authenticate } from "../../middlewares/auth.js";
+import { loadActiveUser } from "../../middlewares/authorization.js";
+import { limitPerMinute } from "../../middlewares/rateLimit.js";
 import {
     confirmCheckoutSession,
     createCheckoutSession,
     listFundings,
-} from "./funding.controller";
+} from "./funding.controller.js";
 
 const active = [authenticate, ...loadActiveUser];
 

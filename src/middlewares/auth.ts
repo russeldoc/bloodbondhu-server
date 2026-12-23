@@ -2,7 +2,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
-import { env } from "../config/env";
+import { env } from "../config/env.js";
 
 const JWKS = createRemoteJWKSet(
     new URL("/api/auth/jwks", env.BETTER_AUTH_URL),

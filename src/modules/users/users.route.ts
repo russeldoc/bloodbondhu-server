@@ -1,9 +1,9 @@
 import { Router } from "express";
 
-import { authenticate } from "../../middlewares/auth";
-import { loadActiveUser, loadUser, requireRoles } from "../../middlewares/authorization";
-import { limitPerMinute } from "../../middlewares/rateLimit";
-import { listDonationsOfUser, listMyDonations } from "../donation-records/donation-records.controller";
+import { authenticate } from "../../middlewares/auth.js";
+import { loadActiveUser, loadUser, requireRoles } from "../../middlewares/authorization.js";
+import { limitPerMinute } from "../../middlewares/rateLimit.js";
+import { listDonationsOfUser, listMyDonations } from "../donation-records/donation-records.controller.js";
 import {
     getMyProfile,
     listUsers,
@@ -12,7 +12,7 @@ import {
     updateUserRequestPermission,
     updateUserRole,
     updateUserStatus,
-} from "./users.controller";
+} from "./users.controller.js";
 
 const router = Router();
 const admin = [authenticate, ...loadActiveUser, requireRoles("admin")];

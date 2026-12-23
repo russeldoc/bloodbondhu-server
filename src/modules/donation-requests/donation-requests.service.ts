@@ -1,11 +1,11 @@
 import { ObjectId, type ClientSession } from "mongodb";
 
-import { getMongoDatabase, runInTransaction } from "../../config/database";
-import type { CurrentUser } from "../../middlewares/authorization";
-import { ApiError } from "../../utils/ApiError";
-import { addCalendarMonths, DONATION_COOLDOWN_MONTHS } from "../../utils/dates";
-import { recordDonation } from "../donation-records/donation-records.service";
-import { donationRequests, type DonationRequest } from "./donation-requests.model";
+import { getMongoDatabase, runInTransaction } from "../../config/database.js";
+import type { CurrentUser } from "../../middlewares/authorization.js";
+import { ApiError } from "../../utils/ApiError.js";
+import { addCalendarMonths, DONATION_COOLDOWN_MONTHS } from "../../utils/dates.js";
+import { recordDonation } from "../donation-records/donation-records.service.js";
+import { donationRequests, type DonationRequest } from "./donation-requests.model.js";
 
 const users = () => getMongoDatabase().collection("user");
 
