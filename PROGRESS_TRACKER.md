@@ -123,6 +123,15 @@
 - [ ] Set a real API key and confirm the model responds.
 - [ ] Test eligibility, preparation, process, aftercare and off-topic prompts.
 
+## Phase 7b --- Donation records (added 2026-12-23)
+
+- [x] Record saved when a request is marked done; survives request deletion.
+- [x] Donor history endpoint with last and next-eligible dates.
+- [x] Admin-only access to another user's records; volunteers blocked.
+- [x] Backfill in migration script.
+- [x] Automated tests.
+- [ ] Run the migration on your database to backfill old donations.
+
 ## Phase 9 --- Frontend integration
 
 -   [ ] Integrate BetterAuth flows with Next.js.

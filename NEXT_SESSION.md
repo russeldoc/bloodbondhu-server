@@ -20,6 +20,10 @@
 
 Suggested commits: dependency upgrade; auth hardening and validation; location data; user and search fixes; donation request contract and migration; funding; dashboard; chatbot; tests; docs.
 
+## Donation records (added 2026-12-23)
+
+After deploying this change run `npm run migrate` then `npm run migrate -- --apply` once, to create records for donations that were completed earlier.
+
 ## Decisions to confirm
 
 - Request owner can mark done/canceled.

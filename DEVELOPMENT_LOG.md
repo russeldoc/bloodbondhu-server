@@ -222,3 +222,19 @@ below using the template above.
 **Decisions:** See `ARCHITECTURE.md` §12.
 
 **Commit:** Pending (the archive had no Git history, so earlier commit claims were not checked).
+
+
+## 2026-12-23 — Donation records and chatbot retry
+
+**Goal:** Let donors see their donation history; let admins (not volunteers) see anyone's.
+
+**Implementation:**
+- New `donationRecord` collection, written inside the transaction that marks a request `done`; idempotent per request.
+- `GET /api/users/me/donations` and admin-only `GET /api/users/:id/donations`, with summary (total, last donation, next eligible date).
+- Migration script now backfills records for requests already `done`.
+- Chatbot retries Gemini 503 responses up to 3 times, then returns 503 with a clear message.
+- Applied earlier local fixes: email index name `user_email_uidx`, named `rateLimit` import.
+
+**Verification:** typecheck; 30/30 tests on a local replica set (records survive deletion, no duplicates, role restrictions).
+
+**Decisions:** See `ARCHITECTURE.md` §12. **Commit:** pending.

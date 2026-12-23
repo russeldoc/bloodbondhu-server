@@ -53,6 +53,8 @@ Modules have route, controller and validation files, and a service or model file
 
 **`donationRequest`**: `createdBy`, `requesterName`, `requesterEmail`, `recipientName`, `recipientDistrict`, `recipientUpazila`, `hospitalName`, `fullAddress`, `bloodGroup`, `donationDate` (UTC midnight of the chosen date), `donationTime` (`HH:mm`), `requestMessage`, optional `units` and `contactNumber`, `donationStatus`, `donorId`, `donorName`, `donorEmail`, timestamps.
 
+**`donationRecord`**: one per completed donation (`requestId` unique): `donorId`, `requestId`, `donatedAt`, `donationDate`, `recipientName`, `hospitalName`, `recipientDistrict`, `recipientUpazila`, `bloodGroup`, `requesterName`. Written in the same transaction that marks a request `done`, and kept if the request is later deleted.
+
 **`paymentTransaction`**: one per checkout session (`stripeSessionId` unique), status `created`|`paid`.
 
 **`funding`**: one per verified payment (`stripeSessionId` unique): `userId`, `contributorName`, `amountMinor`, `currency`, `fundedAt`.
@@ -73,6 +75,8 @@ Indexes are created at startup (`config/indexes.ts`).
 | Accept request | No | Not own | No | No |
 | Change status | No | Own or assigned | Any | Any |
 | User management | No | No | No | Yes |
+| Own donation records | No | Yes | Yes | Yes |
+| Anyone's donation records | No | No | No | Yes |
 | Funding list and payment | No | Yes | Yes | Yes |
 | Dashboard statistics and chart | No | No | Yes | Yes |
 
@@ -114,6 +118,8 @@ Send `Authorization: Bearer <token>` to the routes below. `/auth/update-user` is
 | GET | `/users/me` | Signed in | `user` |
 | PATCH | `/users/me` | Active | `name, avatar, bloodGroup, district, upazila, donorSearchVisible` |
 | GET | `/users/search` | Public | `bloodGroup, district, upazila` all required (encode `+` as `%2B`); `donors[]` with name, blood group, district, upazila |
+| GET | `/users/me/donations` | Active | Own donation history: `summary { totalDonations, lastDonationAt, nextEligibleAt, eligibleNow }`, `donations[]`, `pagination` |
+| GET | `/users/:id/donations` | Admin only | Same shape for any user; volunteers get 403 |
 | GET | `/users` | Admin | `role, status`; `users[]` |
 | PATCH | `/users/:id/status` | Admin | `status` |
 | PATCH | `/users/:id/role` | Admin | `role` |
@@ -196,3 +202,5 @@ See `.env.example`. Client will need only `NEXT_PUBLIC_API_BASE_URL` and similar
 | 2026-12-21 | Native driver instead of Mongoose models | Matches existing code; Better Auth shares the collections |
 | 2026-12-21 | All three search filters required | Matches the search form; avoids listing everyone |
 | 2026-12-21 | Mongoose 9 / driver 7.9 | Clears critical driver advisories |
+| 2026-12-23 | Donation records are stored as separate documents, only for donations completed on BloodBondhu | History must survive request deletion; self-reported donations are unverifiable |
+| 2026-12-23 | Chatbot retries Gemini 503 up to 3 times | Gemini overload is usually brief |
